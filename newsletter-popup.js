@@ -6,8 +6,8 @@
   "use strict";
 
   // Where signups are sent. Set to the live signup address when it exists.
-  // Until then the popup still works and saves the email in the visitor's own browser only.
-  var ENDPOINT = window.DT_NEWSLETTER_ENDPOINT || "";
+  // Goes to Rene's MailerLite "ADULTS" group through the planner service.
+  var ENDPOINT = window.DT_NEWSLETTER_ENDPOINT || "https://dream-travel-planner.perseidechocreations.workers.dev/api/newsletter";
 
   var SEEN_KEY = "dt_newsletter_v1";      // remembers close / signup
   var HIDE_DAYS_CLOSED = 14;              // after closing, wait this long
