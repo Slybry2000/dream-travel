@@ -17,20 +17,18 @@
 
   var forced = /[?&]newsletter=1\b/.test(location.search);
 
-  function recentlyHandled() {
-    try {
-      var raw = localStorage.getItem(SEEN_KEY);
-      if (!raw) return false;
-      return Date.now() < JSON.parse(raw).until;
-    } catch (e) { return false; }
+  function readSeen() {
+    try { return JSON.parse(localStorage.getItem(SEEN_KEY) || "null") || {}; } catch (e) { return {}; }
   }
-  function remember(days) {
-    try { localStorage.setItem(SEEN_KEY, JSON.stringify({ until: Date.now() + days * 864e5 })); } catch (e) {}
+  function recentlyHandled() { return Date.now() < (readSeen().until || 0); }
+  function hasJoined() { return !!readSeen().joined; }
+  function remember(days, joined) {
+    try { localStorage.setItem(SEEN_KEY, JSON.stringify({ until: Date.now() + days * 864e5, joined: !!joined || hasJoined() })); } catch (e) {}
   }
 
   // Don't interrupt the planning forms or the print/preview pages.
   if (/\/planning\//.test(location.pathname) || /\/(flyers|deck|print)/.test(location.pathname)) return;
-  if (!forced && recentlyHandled()) return;
+  var autoShow = forced || !recentlyHandled();   // false = they already closed it: stay quiet, keep the small tab
 
   var CSS = [
     ".dtn-back{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,18,11,.58);opacity:0;transition:opacity .35s ease;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}",
@@ -56,21 +54,56 @@
     ".dtn-no{display:inline-block;margin-top:10px;padding:6px 0;font:inherit;font-size:13px;color:#5b6b75;background:none;border:0;text-decoration:underline;cursor:pointer}",
     ".dtn-done{text-align:left}",
     ".dtn-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}",
+    ".dtn-pill{position:fixed;right:16px;bottom:16px;z-index:2147482000;display:flex;align-items:center;gap:8px;padding:11px 16px;font:600 13px/1 Poppins,system-ui,sans-serif;color:#00120b;background:#fba676;border:0;border-radius:999px;box-shadow:0 6px 22px rgba(0,0,0,.3);cursor:pointer;opacity:0;transform:translateY(10px);transition:opacity .3s,transform .3s,background .2s}",
+    ".dtn-pill.dtn-on{opacity:1;transform:none}",
+    ".dtn-pill:hover{background:#ffb88f}",
+    ".dtn-pill svg{width:16px;height:16px;flex:none}",
     "@media (max-width:640px){",
+    " .dtn-pill{right:12px;bottom:56px;padding:10px 14px}",
     " .dtn-back{align-items:flex-end;padding:0}",
     " .dtn-card{flex-direction:column;border-radius:20px 20px 0 0;max-height:92dvh;transform:translateY(40px)}",
     " .dtn-pic{flex:0 0 130px;min-height:130px}",
     " .dtn-body{padding:24px 22px 26px}",
     "}",
-    "@media (prefers-reduced-motion:reduce){.dtn-back,.dtn-card{transition:none}}"
+    "@media (prefers-reduced-motion:reduce){.dtn-back,.dtn-card,.dtn-pill{transition:none}}"
   ].join("\n");
 
   var PHOTO = "/trips/images/po5-portugal-the-art-of-well-being/U0MMmpNJQgS4Q24OMbVV.webp";
 
+  var isOpen = false, pill = null;
+
+  function ensureStyle() {
+    if (document.getElementById("dtn-style")) return;
+    var st = document.createElement("style");
+    st.id = "dtn-style";
+    st.textContent = CSS;
+    document.head.appendChild(st);
+  }
+
+  // The small "Trip updates" tab: always there after the popup is closed, so people can still sign up later.
+  function showPill() {
+    if (pill || hasJoined()) return;
+    ensureStyle();
+    pill = document.createElement("button");
+    pill.type = "button";
+    pill.className = "dtn-pill";
+    pill.setAttribute("aria-label", "Get trip updates by email");
+    pill.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Get trip updates';
+    pill.addEventListener("click", function () { open(); });
+    document.body.appendChild(pill);
+    requestAnimationFrame(function () { requestAnimationFrame(function () { if (pill) pill.classList.add("dtn-on"); }); });
+  }
+  function hidePill() {
+    if (!pill) return;
+    var p = pill; pill = null;
+    p.classList.remove("dtn-on");
+    setTimeout(function () { if (p.parentNode) p.parentNode.removeChild(p); }, 320);
+  }
+
   function build() {
-    var style = document.createElement("style");
-    style.textContent = CSS;
-    document.head.appendChild(style);
+    ensureStyle();
+    isOpen = true;
+    hidePill();
 
     var back = document.createElement("div");
     back.className = "dtn-back";
@@ -106,12 +139,13 @@
     var err = back.querySelector(".dtn-err");
     var btn = back.querySelector(".dtn-btn");
 
-    function close(days) {
-      remember(days);
+    function close(days, joined) {
+      remember(days, joined);
       back.classList.remove("dtn-on");
       setTimeout(function () {
         if (back.parentNode) back.parentNode.removeChild(back);
-        if (style.parentNode) style.parentNode.removeChild(style);
+        isOpen = false;
+        showPill();
         document.removeEventListener("keydown", onKey);
         if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} }
       }, 380);
@@ -140,9 +174,9 @@
         '<h2 class="dtn-h" id="dtn-title">Thank you. <em>Watch your inbox.</em></h2>' +
         '<p class="dtn-p">We will email you when a new trip opens. Looking for something specific now? Rene is happy to talk it through.</p>' +
         '<button class="dtn-btn dtn-close2" type="button">Back to the trips</button>';
-      main.querySelector(".dtn-close2").addEventListener("click", function () { close(HIDE_DAYS_JOINED); });
+      main.querySelector(".dtn-close2").addEventListener("click", function () { close(HIDE_DAYS_JOINED, true); });
       main.querySelector(".dtn-close2").focus();
-      remember(HIDE_DAYS_JOINED);
+      remember(HIDE_DAYS_JOINED, true);
     }
 
     form.addEventListener("submit", function (e) {
@@ -198,25 +232,37 @@
     });
   }
 
-  var shown = false;
-  function show() {
-    if (shown) return;
-    shown = true;
+  var autoDone = false;
+  function open() { if (isOpen) return; build(); }
+  function autoOpen() {
+    if (autoDone || isOpen) return;
+    autoDone = true;
     window.removeEventListener("scroll", onScroll);
     build();
   }
   function onScroll() {
     var h = document.documentElement.scrollHeight - window.innerHeight;
-    if (h > 200 && window.scrollY / h > SCROLL_TRIGGER) show();
+    if (h > 200 && window.scrollY / h > SCROLL_TRIGGER) autoOpen();
   }
 
+  // Any link or button on the site can reopen it: <a href="#newsletter"> or <button data-newsletter-open>
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest ? e.target.closest('[data-newsletter-open], a[href="#newsletter"]') : null;
+    if (!t) return;
+    e.preventDefault();
+    open();
+  });
+  window.dtNewsletterOpen = open;
+
   function start() {
-    if (forced) { setTimeout(show, 600); return; }
-    setTimeout(show, DELAY_MS);
+    if (hasJoined() && !forced) return;
+    if (!autoShow) { setTimeout(showPill, 2500); return; }
+    if (forced) { setTimeout(autoOpen, 600); return; }
+    setTimeout(autoOpen, DELAY_MS);
     window.addEventListener("scroll", onScroll, { passive: true });
     // desktop: also when the mouse heads for the browser's top edge
     document.addEventListener("mouseout", function (e) {
-      if (!e.relatedTarget && e.clientY <= 0 && window.innerWidth > 900) show();
+      if (!e.relatedTarget && e.clientY <= 0 && window.innerWidth > 900) autoOpen();
     });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
