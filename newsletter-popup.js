@@ -26,6 +26,9 @@
     try { localStorage.setItem(SEEN_KEY, JSON.stringify({ until: Date.now() + days * 864e5, joined: !!joined || hasJoined() })); } catch (e) {}
   }
 
+  // The front page shows the trip pages inside itself; only the outer page gets a popup and tab.
+  try { if (window.self !== window.top) return; } catch (e) { return; }
+
   // Don't interrupt the planning forms or the print/preview pages.
   if (/\/planning\//.test(location.pathname) || /\/(flyers|deck|print)/.test(location.pathname)) return;
   var autoShow = forced || !recentlyHandled();   // false = they already closed it: stay quiet, keep the small tab
