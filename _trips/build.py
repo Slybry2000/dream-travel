@@ -356,6 +356,13 @@ def tabs(lib, by_country, cat=None, country=None):
 CTA = """    <section class="tl-cta"><p><strong>Don't see your trip?</strong> Most of what we run is built from scratch around your group.</p><a class="tl-button" href="/planning/">Talk with Rene</a></section>"""
 
 
+CTA_PICKLEBALL = """    <section class="tl-cta"><p><strong>Don't see a destination you like?</strong> Tell us where you'd like to play pickleball and we will plan it with you.</p><a class="tl-button" href="/planning/">Tell us where</a></section>"""
+
+
+def cta_for(cat):
+    return CTA_PICKLEBALL if cat == "pickleball" else CTA
+
+
 def mini_card(t):
     """Small photo-and-title card for the "More trip ideas" strip."""
     return (f'      <a class="tl-mini" href="{t["url"]}" target="_blank" rel="noopener"><img src="{img_url(t.get("hero"))}" alt="" loading="lazy" style="{focal(t.get("hero"))}">'
@@ -401,7 +408,7 @@ def destination(slug, name, trips, meta, lib, by_country, cat=None):
     <section class="tl-grid-wrap" id="trips"><div class="tl-grid">
 {cards}
     </div></section>
-{more_html}{CTA}
+{more_html}{cta_for(cat)}
   </main>
 {site_footer()}
   <script src="{BASE}/trips.js?v={VERSION}" defer></script>
@@ -429,7 +436,7 @@ def category(slug, name, trips, lib, by_country):
     <section class="tl-grid-wrap" id="trips"><div class="tl-grid">
 {cards}
     </div></section>
-{CTA}
+{cta_for(slug)}
   </main>
 {site_footer()}
   <script src="{BASE}/trips.js?v={VERSION}" defer></script>
