@@ -169,7 +169,7 @@ var q=(location.search.match(/[?&]open=([a-z-]+)/)||[])[1]||(location.hostname.i
 var ORDER={'pickleball':0,'wellness':1,'art':2,'art-culture':2};
 var go=decodeURIComponent((location.search.match(/[?&]go=([^&]+)/)||[])[1]||'');
 if(q in ORDER){
-  if(/^\/[^\/\:]/.test(go)) halves[ORDER[q]].querySelector('.site').src=go;   // refresh: reopen the same inner page
+  if(/^\/[^\/\:]/.test(go) && !/^\/home\.html/.test(go)) halves[ORDER[q]].querySelector('.site').src=go;   // refresh: reopen the same inner page
   openPanel(halves[ORDER[q]]);
 }
 </script>
