@@ -1,13 +1,14 @@
 """Dream Travel newsletter: build the next issue from the trips on the site.
 
-    python newsletter/build_issue.py                  # write a preview, nothing is sent anywhere
-    python newsletter/build_issue.py --draft          # also save it as a DRAFT campaign in MailerLite
-    python newsletter/build_issue.py --mark-sent      # after Bryan sends it: remember these trips as featured
+    python _newsletter/build_issue.py                  # write a preview, nothing is sent anywhere
+    python _newsletter/build_issue.py --draft          # also save it as a DRAFT campaign in MailerLite
+    python _newsletter/build_issue.py --notify         # (with --draft) email Bryan the preview and how to approve
+    python _newsletter/build_issue.py --send           # APPROVED by Bryan: send the last draft now, then record its trips
 
 It features every published trip that no earlier issue has featured (max 6, newest first).
 If there is nothing new it stops with exit code 3 and builds nothing.
 
-Never sends. A draft sits in MailerLite until a person sends it (see newsletter/README.md).
+Only --send sends, and it is run only after Bryan has said yes. Without it a draft just sits in MailerLite.
 Needs MAILERLITE_API_KEY in the environment only for --draft; the key is never stored in this repo.
 Client-named trips are status "draft" in _trips/data and are never featured.
 """
@@ -16,14 +17,15 @@ import html
 import json
 import os
 import sys
+import urllib.parse
 import urllib.request
 from datetime import date, datetime
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-DATA = ROOT / "_trips" / "data"
-OUT = HERE / "out"
+DATA = Path(os.environ.get("NEWSLETTER_DATA") or ROOT / "_trips" / "data")
+OUT = Path(os.environ.get("NEWSLETTER_OUT") or HERE / "out")
 STATE = Path(os.environ.get("NEWSLETTER_STATE") or HERE / "state.json")
 SITE = "https://adults.dream-travel.net"
 ADULTS_GROUP = os.environ.get("MAILERLITE_NEWSLETTER_GROUP_ID", "185005597926622807")
@@ -173,18 +175,52 @@ def make_draft(subject, body_html, slugs):
     return cid, name
 
 
+def notify_bryan(subject, trips, cid):
+    """Email Bryan the preview link. Uses AgentMail (same as the lead alerts); the key is read from the environment."""
+    key = os.environ.get("AGENTMAIL_API_KEY")
+    if not key:
+        print("AGENTMAIL_API_KEY not set: draft made but Bryan was NOT emailed.")
+        return
+    c = ml(f"/campaigns/{cid}")["data"]
+    preview = (c["emails"][0] or {}).get("preview_url") or ""
+    lines = "".join(f"<li>{esc(t['title'])}</li>" for t in trips)
+    body = (f"<p>The monthly Dream Travel newsletter is drafted. <b>Nothing has been sent.</b></p>"
+            f"<p><b>Subject:</b> {esc(subject)}</p><p>Trips in it:</p><ul>{lines}</ul>"
+            f"<p><a href=\"{esc(preview)}\">Open the preview</a></p>"
+            f"<p>To send it to everyone on the list, tell Claude: <b>send the newsletter</b>. "
+            f"To skip this month, do nothing.</p>")
+    inbox = os.environ.get("DREAMTRAVEL_FROM_INBOX", "pec_marketing@agentmail.to")
+    payload = {"to": ["bpiard@gmail.com", "bryan@dream-travel.net"], "subject": f"Newsletter draft ready: {subject}", "html": body,
+               "text": f"Newsletter drafted, NOT sent. Preview: {preview}. To send, tell Claude: send the newsletter."}
+    req = urllib.request.Request(f"https://api.agentmail.to/v0/inboxes/{urllib.parse.quote(inbox)}/messages/send",
+                                 data=json.dumps(payload).encode(), method="POST",
+                                 headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        print("Bryan emailed the preview, status", r.status)
+
+
+def send_last(state):
+    last = json.loads((OUT / "last-draft.json").read_text(encoding="utf-8"))
+    cid = last["campaign_id"]
+    c = ml(f"/campaigns/{cid}")["data"]
+    if c["status"] != "draft":
+        sys.exit(f"Refusing: campaign {cid} is '{c['status']}', not a draft.")
+    ml(f"/campaigns/{cid}/schedule", {"delivery": "instant"})
+    state["issues"].append({"date": date.today().isoformat(), "slugs": last["slugs"], "campaign_id": cid, "subject": last["subject"]})
+    STATE.write_text(json.dumps(state, indent=2), encoding="utf-8")
+    print(f"Sent campaign {cid}; recorded {len(last['slugs'])} trips as featured.")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--draft", action="store_true", help="save as a draft campaign in MailerLite (never sends)")
-    ap.add_argument("--mark-sent", action="store_true", help="record the last draft's trips as featured")
+    ap.add_argument("--notify", action="store_true", help="with --draft: email Bryan the preview")
+    ap.add_argument("--send", action="store_true", help="send the last draft (only after Bryan approved)")
     a = ap.parse_args()
 
     state = load_state()
-    if a.mark_sent:
-        last = json.loads((OUT / "last-draft.json").read_text(encoding="utf-8"))
-        state["issues"].append({"date": date.today().isoformat(), "slugs": last["slugs"], "campaign_id": last["campaign_id"], "subject": last["subject"]})
-        STATE.write_text(json.dumps(state, indent=2), encoding="utf-8")
-        print("recorded", len(last["slugs"]), "trips as featured")
+    if a.send:
+        send_last(state)
         return
 
     trips = pick_new(load_trips(), state)
@@ -202,6 +238,8 @@ def main():
     if a.draft:
         cid, name = make_draft(subject, body, [t["slug"] for t in trips])
         print(f"Draft saved in MailerLite: {name} (id {cid}). NOT sent.")
+        if a.notify:
+            notify_bryan(subject, trips, cid)
 
 
 if __name__ == "__main__":
