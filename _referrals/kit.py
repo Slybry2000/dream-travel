@@ -7,14 +7,14 @@ KIT_JS = r"""
 var C=__DATA__;
 var $=function(id){return document.getElementById(id);};
 var enc=encodeURIComponent;
-var DISC="I get paid a referral fee from Dream Travel if you book with my link or code.";
+var DISC="Full disclosure: I get paid a referral fee from Dream Travel if you book through my link.";
 var edited={email:false,post:false,news:false};
 function emailText(){
   var their=$("their").value.trim(),me=$("me").value.trim();
-  return "Hi"+(their?" "+their:"")+",\n\nI wanted to tell you about a pickleball trip I think you would enjoy: "+C.title+", "+C.dates+". It is an all-inclusive week of hosted pickleball in Crete, run by Dream Travel.\n\nThe details are here: "+C.link+"\n\nWhen you book, type my code "+C.code+" into the Discount code box at checkout. "+DISC+"\n\nHappy to answer anything I can.\n\n"+me;
+  return "Hi"+(their?" "+their:"")+",\n\nI wanted to tell you about a pickleball trip I think you would enjoy: "+C.title+", "+C.dates+". It is an all-inclusive week of hosted pickleball in Crete, run by Dream Travel.\n\nThe details are here: "+C.link+"\n\nPlease open that page and fill in your name and email there before you book. That is how Dream Travel knows I sent you. "+DISC+"\n\nIf you have questions about the trip itself, Dream Travel can answer them.\n\n"+me;
 }
-function postText(){return "Pickleball in Crete, "+C.dates+". An all-inclusive hosted week run by Dream Travel. Details: "+C.link+" (Use my code "+C.code+" at checkout. "+DISC+")";}
-function newsText(){return "A trip for pickleball players: "+C.title+", "+C.dates+". A hosted, all-inclusive week in Crete from Dream Travel. See the trip and book: "+C.link+" . Use my code "+C.code+" at checkout. "+DISC;}
+function postText(){return "Paid referral: I earn a fee from Dream Travel if you book through my link. Pickleball in Crete, "+C.dates+", a hosted week run by Dream Travel. Details (fill in the short form there before you book): "+C.link;}
+function newsText(){return "Paid referral: I earn a fee from Dream Travel if you book through my link. A trip for pickleball players: "+C.title+", "+C.dates+", a hosted week in Crete from Dream Travel. See the trip, and fill in the short form on the page before you book: "+C.link;}
 var SUBJECT="A pickleball week in Crete (a note from "+C.first+")";
 function refresh(){
   if(!edited.email)$("msg").value=emailText();
@@ -35,7 +35,7 @@ function copyFrom(btn,text,done){btn.addEventListener("click",function(){var t=t
   var ok=function(){done.textContent="Copied.";setTimeout(function(){done.textContent="";},2500);};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,function(){});
   else{var ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");ok();}catch(e){}document.body.removeChild(ta);}});}
-copyFrom($("c-link"),C.link,$("d-link"));copyFrom($("c-code"),C.code,$("d-code"));
+copyFrom($("c-link"),C.link,$("d-link"));
 copyFrom($("c-email"),function(){return "Subject: "+SUBJECT+"\n\n"+$("msg").value;},$("d-email"));
 copyFrom($("c-post"),function(){return $("post").value;},$("d-post"));
 copyFrom($("c-news"),function(){return $("news").value;},$("d-news"));
@@ -91,18 +91,17 @@ def toolkit_page(c, CFG, head, esc):
     t = CFG["trip"]
     first = (c.get("name") or "").strip().split(" ")[0]
     link = f"https://adults.dream-travel.net/go/{c['slug']}/"
-    data = {"title": t["title"], "dates": t["dates"], "link": link, "code": c["code"], "first": first}
+    data = {"title": t["title"], "dates": t["dates"], "link": link, "first": first}
     js = KIT_JS.replace("__DATA__", json.dumps(data))
     thanks = f", {esc(first)}" if first else ""
     return (head("Your sharing kit | Dream Travel") + EXTRA_CSS + '</head>\n<body>\n<main>\n'
         '<div class="eyebrow">Dream Travel &middot; your sharing kit</div>\n'
         f'<h1>Thanks for sharing the Crete trip{thanks}</h1>\n'
         f'<p class="soft">{esc(t["title"])}<br>{esc(t["dates"])} &middot; {esc(t["price"])}</p>\n'
-        '<div class="card"><h2>Your link and your code</h2>\n'
+        '<div class="card"><h2>Your personal link</h2>\n'
         f'<div class="kv"><strong>Link</strong> <code>{esc(link)}</code> <button type="button" class="secondary" id="c-link">Copy link</button><span class="soft" id="d-link"></span></div>\n'
-        f'<div class="kv"><strong>Code</strong> <code>{esc(c["code"])}</code> <button type="button" class="secondary" id="c-code">Copy code</button><span class="soft" id="d-code"></span></div>\n'
-        '<p class="soft">Players open your link, tap the button, and type your code at checkout. That is how you get credit.</p></div>\n'
-        '<div class="rule"><strong>Two rules.</strong> Share it directly with your own players and contacts. '
+        '<p class="soft">Players open your link, fill in a short form with their name and email, and then see the trip. That form is how you get credit, so ask them to do it before they book.</p></div>\n'
+        '<div class="rule"><strong>Two rules.</strong> Share it directly with your own players and contacts, one to one or to your own list. '
         'If you pass it to another coach and they invite their players, those bookings do not count for you. '
         'And always say you are paid when you share it; the messages below already do.</div>\n'
         '<div class="card"><h2>Email a player</h2>\n<form id="f" autocomplete="off" novalidate>\n'

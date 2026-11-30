@@ -37,6 +37,7 @@ button,a.btn{appearance:none;border:0;border-radius:9px;padding:.85rem 1.2rem;fo
 footer{margin-top:2rem;color:var(--soft);font-size:.9rem}
 ol,ul{padding-left:1.2rem}li{margin:.3rem 0}
 .todo{background:#fff4d6;border-radius:5px;padding:0 .25rem}
+[hidden]{display:none!important}
 @media print{body{background:#fff}main{padding:0}.card{border:0;padding:0}}
 """
 
@@ -53,7 +54,9 @@ def head(title):
             f'<title>{esc(title)}</title>\n<style>{STYLE}</style>\n')
 
 
-JS = r"""
+
+
+COACH_JS = r"""
 (function(){
 var C=__DATA__;
 var L=location,S=null,SS=null;try{S=window.localStorage;SS=window.sessionStorage;}catch(e){}
@@ -67,64 +70,78 @@ function send(ev,label){
   var b={ev:ev,sid:sid,vid:vid,visits:+(S&&S.getItem("dt_visits"))||1,host:L.hostname,path:L.pathname,title:document.title,ref:document.referrer,
     utm:{source:"coach",medium:"referral",campaign:C.trip,content:C.slug},label:label||""};
   var d=JSON.stringify(b);
-  if(local){console.log("[referral beacon]",d);window.__beacons=(window.__beacons||[]).concat([b]);return;}
+  if(local){window.__beacons=(window.__beacons||[]).concat([b]);return;}
   if(skip)return;
   try{if(navigator.sendBeacon&&navigator.sendBeacon(C.beacon,new Blob([d],{type:"text/plain"})))return;}catch(e){}
   try{fetch(C.beacon,{method:"POST",body:d,keepalive:true,headers:{"content-type":"text/plain"}});}catch(e){}
 }
-function copy(){try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(C.code);return true;}}catch(e){}return false;}
+var $=function(id){return document.getElementById(id);};
+var endpoint=C.endpoint;
+if(local){var m=/[?&]endpoint=([^&]+)/.exec(L.search);if(m)endpoint=decodeURIComponent(m[1]);}
 send("pv");
-var go=document.getElementById("go"),cp=document.getElementById("copy"),msg=document.getElementById("copied");
-go.addEventListener("click",function(){copy();send("cta","coach:"+C.slug+" opened the trip page");});
-cp.addEventListener("click",function(){msg.textContent=copy()?"Copied.":"Select the code and copy it.";});
-if(C.auto){send("cta","coach:"+C.slug+" opened the trip page (auto)");setTimeout(function(){L.replace(C.url);},400);}
+var form=$("f"),go=$("go"),err=$("err");
+function leave(){L.href=C.url;}
+if(!endpoint){ if(form)form.hidden=true; $("skip").hidden=true; go.hidden=false; }
+else { go.hidden=true; }
+go.addEventListener("click",function(){send("cta","coach:"+C.slug+" opened the trip page");});
+$("skip").addEventListener("click",function(){send("cta","coach:"+C.slug+" skipped the form");});
+if(form)form.addEventListener("submit",function(e){
+  e.preventDefault();
+  var name=$("name").value.trim(),email=$("email").value.trim();
+  if(!name||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){err.textContent="Please add your name and a valid email.";return;}
+  err.textContent="";$("submit").disabled=true;$("submit").textContent="Saving...";
+  var done=false;function finish(){if(done)return;done=true;send("cta","coach:"+C.slug+" form sent");leave();}
+  var t=setTimeout(finish,4000);
+  try{fetch(endpoint,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({kind:"referral_lead",coach:C.slug,name:name,email:email,page:L.pathname}),keepalive:true}).then(function(){clearTimeout(t);finish();},function(){clearTimeout(t);finish();});}catch(x){clearTimeout(t);finish();}
+});
 })();
 """
 
 
 def coach_page(c):
     t = CFG["trip"]
-    data = {"slug": c["slug"], "code": c["code"], "trip": t["id"], "url": t["url"],
-            "beacon": CFG["beacon"], "auto": bool(CFG.get("auto_redirect"))}
+    data = {"slug": c["slug"], "trip": t["id"], "url": t["url"], "beacon": CFG["beacon"], "endpoint": CFG.get("lead_endpoint", "")}
     who = esc(c["name"]) if c.get("name") else "Your coach"
-    js = JS.replace("__DATA__", json.dumps(data))
-    return (head(f"{t['title']} | Dream Travel") + '</head>\n<body>\n<main>\n'
+    js = COACH_JS.replace("__DATA__", json.dumps(data))
+    return (head(f"{t['title']} | Dream Travel") + kit.EXTRA_CSS + '</head>\n<body>\n<main>\n'
         '<div class="eyebrow">Dream Travel &middot; hosted pickleball trips</div>\n'
         f'<h1>{who} shared this trip with you</h1>\n'
         f'<p class="soft">{esc(t["title"])}<br>{esc(t["dates"])} &middot; {esc(t["price"])}</p>\n'
-        '<div class="card">\n<h2>One thing to do when you book</h2>\n'
-        '<p>At checkout there is a box called <strong>Discount code</strong>. Type this code into it, so your coach gets credit for sending you:</p>\n'
-        f'<div class="code"><code>{esc(c["code"])}</code><button type="button" class="secondary" id="copy">Copy code</button><span class="soft" id="copied" role="status"></span></div>\n'
-        '<p class="soft">Tapping the button below copies it for you. Your coach is paid a referral fee if you book with this code.</p>\n</div>\n'
-        f'<a class="btn primary big" id="go" href="{esc(t["url"])}">See the trip and book</a>\n'
-        '<footer>Questions? Reply to the note your coach sent you, or write Rene at rene.piard@dream-travel.net.</footer>\n'
+        f'<p><strong>{who} is paid a referral fee by Dream Travel if you book through this link.</strong></p>\n'
+        '<form class="card" id="f" autocomplete="on" novalidate>\n<h2>I&rsquo;m interested</h2>\n'
+        '<p>Add your name and email, then see the trip. This is how Dream Travel knows your coach sent you.</p>\n'
+        '<label for="name">Your name</label><input id="name" name="name" type="text" autocomplete="name" required>\n'
+        '<label for="email">Your email</label><input id="email" name="email" type="email" inputmode="email" autocomplete="email" required>\n'
+        '<div class="err" id="err" role="alert"></div>\n'
+        '<button type="submit" class="btn primary big" id="submit">Save and see the trip</button>\n'
+        '<p class="soft">We use your name and email only to credit your coach and to follow up with you about this trip.</p>\n</form>\n'
+        f'<a class="btn primary big" id="go" href="{esc(t["url"])}" hidden>See the trip and book</a>\n'
+        f'<p class="soft" style="margin-top:1rem"><a id="skip" href="{esc(t["url"])}">Skip the form and just see the trip</a> (your coach will not be credited).</p>\n'
+        '<footer>Questions? Write Rene at rene.piard@dream-travel.net.</footer>\n'
         f'</main>\n<script>{js}</script>\n</body>\n</html>\n')
-
 
 def explainer():
     t = CFG["trip"]
 
-    def todo(s):
-        return f'<span class="todo">{esc(s)}</span>'
+    def todo(x):
+        return f'<span class="todo">{esc(x)}</span>'
     return (head("How the Dream Travel referral program works") + '</head>\n<body>\n<main>\n'
         '<div class="eyebrow">Dream Travel &middot; coach referral program</div>\n'
         '<h1>How the referral program works</h1>\n'
         f'<p class="soft">For pickleball coaches who tell their own players about {esc(t["title"])} ({esc(t["dates"])}), and earn a referral when those players book.</p>\n'
-        '<h2>1. Apply</h2>\n<p><a href="/go/apply/">Tell us a little about you</a>. We read every application. If it is a fit, we send you your personal link and code, and a sharing kit.</p>\n'
+        '<h2>1. Apply</h2>\n<p><a href="/go/apply/">Tell us a little about you</a>. We read every application. If it is a fit, we send you your personal link and a sharing kit.</p>\n'
         '<h2>2. Share it directly</h2>\n<p>Your kit has ready-to-send messages: an email you can open in your own Gmail or email app, a social post, and a note for your newsletter. Each one says you are paid, as the law asks.</p>\n'
-        '<h2>3. Players book with your code</h2>\n<p>They open your link, tap the button, and type your code in the &ldquo;Discount code&rdquo; box at checkout. That is how we know they came from you.</p>\n'
+        '<h2>3. Players use your link</h2>\n<p>They open your link, add their name and email in a short form, and then see the trip and book. That form is how we know they came from you. There is no code to type and no discount; the trip costs the same for everyone.</p>\n'
         '<h2>What you earn</h2>\n'
-        f'<p><strong>{esc(CFG["referral_amount"])}</strong> for each traveler who books with your code. It is paid only if the trip actually goes. '
+        f'<p><strong>{esc(CFG["referral_amount"])}</strong> for each traveler who comes through your link and books. It is paid only if the trip actually goes. '
         f'Exactly when it is paid, and the full terms, are in the program terms {todo("[PLACEHOLDER: terms pending attorney review]")}.</p>\n'
         '<h2>The fine print, in plain words</h2>\n<ul>'
-        '<li><strong>Direct referrals only.</strong> It counts when you tell a player yourself and they book with your code. If you pass the trip to another coach and that coach invites their players, those bookings do not count for you.</li>'
+        '<li><strong>Direct referrals only.</strong> It counts when you tell a player yourself and they book after using your link. If you pass the trip to another coach and that coach invites their players, those bookings do not count for you.</li>'
         '<li><strong>Trips players can join on their own.</strong> It applies to trips where individuals sign up without a pro, like this one. If you want to bring a group of your own, that is a different arrangement; <a href="/pickleball/coach/">apply to be a pro</a>.</li>'
         '<li>Always say you are paid when you share. The messages in your kit already do.</li>'
-        '<li>Credit goes to the code typed at checkout. One code per booking.</li>'
-        '<li>Your own booking does not count.</li>'
-        '<li>A booking that is cancelled and refunded does not count.</li>'
-        '<li>If a player forgets the code, tell us within 14 days of their booking and we will check and credit you.</li>'
-        '<li>Share your code with your own players only, not on public coupon sites. It has a limit on how many times it can be used.</li></ul>\n'
+        '<li>When the trip has run, we match the booking list to the people who filled in your form, by email. Your own booking does not count, and a booking that is cancelled and refunded does not count.</li>'
+        '<li>If a player booked but skipped the form, tell us within 14 days of their booking. We check that they are on the traveler list and credit you if it holds up.</li>'
+        '<li>Never share another coach&rsquo;s link as your own, and never post your link on public coupon or deal sites.</li></ul>\n'
         '<h2>Questions</h2>\n<p>Write Rene at rene.piard@dream-travel.net.</p>\n'
         '</main>\n</body>\n</html>\n')
 
@@ -139,11 +156,6 @@ def main():
         if c["slug"] in seen:
             sys.exit(f"duplicate slug: {c['slug']}")
         seen.add(c["slug"])
-        if not re.fullmatch(r"[A-Z0-9-]{4,24}", c["code"]):
-            sys.exit(f"code must be 4-24 chars of A-Z, 0-9, dash: {c['code']}")
-    codes = [c["code"] for c in coaches]
-    if len(set(codes)) != len(codes):
-        sys.exit("duplicate code")
     page = explainer()
     if release and "PLACEHOLDER" in page:
         sys.exit("release blocked: placeholders remain (Rene's amount/terms)")

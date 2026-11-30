@@ -1,5 +1,5 @@
 {
-  "_note": "One entry per coach. Add a coach here, run `python _referrals/build.py`, commit go/. Code must match the WeTravel discount code Rene creates for that coach (one per coach, trip-specific, usage cap + end date). No emails or phone numbers in this file: the repo is public.",
+  "_note": "One entry per approved coach. Add a coach here, run `python _referrals/build.py`, commit go/. No emails or phone numbers in this file: the repo is public. lead_endpoint is the web address of the form-entry script (leave empty until it is deployed; the player page then shows only a plain button).",
   "trip": {
     "id": "crete-2027-05",
     "title": "Ultimate Greek Pickleball: Crete All-Inclusive with Athens Option",
@@ -11,6 +11,11 @@
   "auto_redirect": false,
   "beacon": "https://dt-visits.pages.dev/v",
   "coaches": [
-    { "slug": "test-coach", "name": "Test Coach", "code": "TEST-CRETE", "active": true }
-  ]
+    {
+      "slug": "test-coach",
+      "name": "Test Coach",
+      "active": true
+    }
+  ],
+  "lead_endpoint": ""
 }
