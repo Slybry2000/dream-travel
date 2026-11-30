@@ -55,6 +55,7 @@ function sourceLabel(f) {
   const s = String((f && f.planner_source) || "");
   if (/^newsletter-popup/.test(s)) return "Website popup";
   if (/planning/.test(s)) return "Trip planner";
+  if (s === "added-by-hand") return "Added by hand";
   return "Older list / other";
 }
 
@@ -121,7 +122,7 @@ async function main() {
       thisMonth: joined.filter((s) => now - s.at < 30 * DAY).length,
       unsubscribed: gone.length,
       bySource: Object.entries(bySource).map(([source, count]) => ({ source, count })).sort((a, b) => b.count - a.count),
-      recent: joined.slice(0, 10).map((s) => ({ email: s.email, joinedAt: new Date(s.at).toISOString(), source: s.source })),
+      recent: joined.slice(0, 200).map((s) => ({ email: s.email, joinedAt: new Date(s.at).toISOString(), source: s.source })),
     },
     issues: await issues(),
     next: { runDate: nextRun(now), note: "A draft is built automatically on the first Monday of each month and emailed to you. It is sent only after you approve." },
@@ -145,4 +146,4 @@ async function main() {
 if (require.main === module) {
   main().catch((e) => { console.error(`${new Date().toISOString()} audience export failed: ${e.message}`); process.exit(1); });
 }
-module.exports = { nextRun, sourceLabel };
+module.exports = { nextRun, sourceLabel, main };
