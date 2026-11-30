@@ -26,6 +26,15 @@
     // 2026-10-23 (Bryan): /planning/ is now the one-screen intro; the full planner lives at /planning/full/.
     // Private "continue planning" links from older planner emails carry ?attempt=...: send those to the full planner.
     if (new URLSearchParams(location.search).has('attempt')) location.replace('full/' + location.search);
+    // 2026-11-30: pickleball cold-email replies arrive as /planning/?lane=pickleball (or ?open=pickleball).
+    // The intro page was returning 404, so they go straight to the full planner in its Pickleball version.
+    (function () {
+      const q = new URLSearchParams(location.search);
+      if (q.get('lane') === 'pickleball' || q.get('open') === 'pickleball') {
+        q.delete('lane'); q.delete('open'); q.set('audience', 'pickleball');
+        location.replace('full/?' + q.toString());
+      }
+    })();
     const planner = document.getElementById('planner');
     const destination = new URL('https://dream-travel-planner.perseidechocreations.workers.dev/intro');
     destination.search = location.search;
