@@ -366,7 +366,7 @@
   <script>
   (function () {
     // Where answers are sent. Empty until Bryan sets up the Google Sheet + email script (see the hand-over note).
-    var ENDPOINT = '';
+    var ENDPOINT = 'https://script.google.com/macros/s/AKfycbyididFQh8owhKq4inrf5bZM_XMkvi4dMoiQp3rJgK5eHISjn4bBZtHj3XySe-8hsoT/exec';
     // Local testing only: http://localhost:8080/pickleball/coach/?endpoint=http://localhost:9099/
     var isLocal = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
     var override = new URLSearchParams(location.search).get('endpoint');
