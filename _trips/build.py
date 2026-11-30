@@ -132,6 +132,7 @@ def head(title, description, image="", extra="", public=False):
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{BASE}/trips.css?v={VERSION}">
   {extra}
+  <script defer src="https://dt-visits.pages.dev/t.js"></script>
 </head>"""
 
 

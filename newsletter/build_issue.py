@@ -31,6 +31,14 @@ FROM_EMAIL, FROM_NAME, REPLY_TO = "rene.piard@dream-travel.net", "Rene Piard", "
 MAX_TRIPS = 6
 esc = html.escape
 
+
+def tag(url):
+    """Mark a link to our own site so the visitor tracker can say who clicked (MailerLite fills in the subscriber's email and name)."""
+    if not url.startswith(SITE):
+        return url                                     # WeTravel and other outside links stay untouched
+    sep = "&" if "?" in url else "?"
+    return f"{url}{sep}utm_source=newsletter&utm_medium=email&utm_campaign=newsletter-{date.today():%Y-%m}&dt_e={{$email}}&dt_n={{$name}}"
+
 FOREST, PEACH, PAPER, INK, TEXT, TERRA = "#0b2a20", "#fba676", "#fcfcfc", "#00120b", "#233744", "#b96d55"
 SERIF = "Newsreader,Georgia,'Times New Roman',serif"
 SANS = "Poppins,'Helvetica Neue',Arial,sans-serif"
@@ -95,11 +103,11 @@ def card(t):
     blurb = short(t.get("tagline") and f"{t['tagline']}. {t.get('summary', '')}" or t.get("summary", ""))
     return f"""
 <tr><td style="padding:0 0 28px 0">
-  <a href="{esc(t['url'])}" style="text-decoration:none"><img src="{esc(t['image'])}" width="536" alt="{esc(t['title'])}" style="display:block;width:100%;max-width:536px;height:auto;border-radius:12px;border:0"></a>
+  <a href="{esc(tag(t['url']))}" style="text-decoration:none"><img src="{esc(t['image'])}" width="536" alt="{esc(t['title'])}" style="display:block;width:100%;max-width:536px;height:auto;border-radius:12px;border:0"></a>
   <div style="font:600 11px/1 {SANS};letter-spacing:.16em;text-transform:uppercase;color:{TERRA};padding:16px 0 8px">{esc(meta)}</div>
-  <a href="{esc(t['url'])}" style="font:500 24px/1.15 {SERIF};color:{INK};text-decoration:none">{esc(t['title'])}</a>
+  <a href="{esc(tag(t['url']))}" style="font:500 24px/1.15 {SERIF};color:{INK};text-decoration:none">{esc(t['title'])}</a>
   <p style="margin:10px 0 14px;font:400 15px/1.55 {SANS};color:{TEXT}">{esc(blurb)}</p>
-  <a href="{esc(t['url'])}" style="display:inline-block;padding:11px 20px;font:600 14px/1 {SANS};color:{INK};background:{PEACH};border-radius:999px;text-decoration:none">See the itinerary</a>
+  <a href="{esc(tag(t['url']))}" style="display:inline-block;padding:11px 20px;font:600 14px/1 {SANS};color:{INK};background:{PEACH};border-radius:999px;text-decoration:none">See the itinerary</a>
 </td></tr>"""
 
 
@@ -126,7 +134,7 @@ def render(trips, subject):
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef6f2;border-radius:12px"><tr><td style="padding:22px 24px">
       <div style="font:500 20px/1.2 {SERIF};color:{INK};padding-bottom:6px">Want something for your own group?</div>
       <p style="margin:0 0 14px;font:400 14px/1.55 {SANS};color:{TEXT}">Tell Rene where you want to go and who is coming. He will shape a trip around it.</p>
-      <a href="{SITE}/planning/" style="display:inline-block;padding:11px 20px;font:600 14px/1 {SANS};color:#fff;background:{FOREST};border-radius:999px;text-decoration:none">Plan a trip with Rene</a>
+      <a href="{esc(tag(SITE + '/planning/'))}" style="display:inline-block;padding:11px 20px;font:600 14px/1 {SANS};color:#fff;background:{FOREST};border-radius:999px;text-decoration:none">Plan a trip with Rene</a>
     </td></tr></table>
   </td></tr>
   <tr><td style="padding:0 32px 30px;font:400 12px/1.6 {SANS};color:#5b6b75">
