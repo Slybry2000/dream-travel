@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<title>Apply to share a Dream Travel trip</title>
+<style>
+:root{--ink:#0b2131;--soft:#4b5b68;--line:#d9e0e7;--bg:#f5f7fb;--accent:#4256d6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:38rem;margin:0 auto;padding:2.5rem 1.25rem 4rem}
+h1{font-size:1.7rem;line-height:1.25;margin:.2rem 0 .6rem}
+h2{font-size:1.15rem;margin:1.6rem 0 .3rem}
+.eyebrow{color:var(--soft);font-size:.9rem;letter-spacing:.04em;text-transform:uppercase}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:1.25rem;margin:1.1rem 0}
+.card h2{margin-top:0}
+.soft{color:var(--soft)}
+.code{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:.6rem 0 .2rem}
+.code code{font-size:1.4rem;font-weight:700;letter-spacing:.06em;background:#eef1f6;padding:.35rem .8rem;border-radius:9px}
+button,a.btn{appearance:none;border:0;border-radius:9px;padding:.85rem 1.2rem;font:600 1rem/1 inherit;cursor:pointer;text-decoration:none;display:inline-block}
+.primary{background:var(--accent);color:#fff}
+.secondary{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+.big{display:block;text-align:center;margin-top:1rem}
+footer{margin-top:2rem;color:var(--soft);font-size:.9rem}
+ol,ul{padding-left:1.2rem}li{margin:.3rem 0}
+.todo{background:#fff4d6;border-radius:5px;padding:0 .25rem}
+@media print{body{background:#fff}main{padding:0}.card{border:0;padding:0}}
+</style>
+
+<style>
+label{display:block;font-weight:600;margin:1rem 0 .3rem}
+input[type=email],input[type=text],textarea{width:100%;padding:.7rem .8rem;border:1px solid var(--line);border-radius:9px;font:inherit;background:#fff;color:var(--ink)}
+textarea{min-height:9rem;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem;align-items:center}
+.hint{font-weight:400;color:var(--soft);font-size:.9rem}
+.rule{background:#fff4d6;border-radius:10px;padding:.9rem 1.1rem;margin:1rem 0}
+.kv{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:.4rem 0}
+.kv code{background:#eef1f6;padding:.3rem .6rem;border-radius:7px;overflow-wrap:anywhere}
+.err{color:#a12a2a;min-height:1.2em;font-size:.92rem}
+.inline{display:inline-block;font-weight:400;margin:.2rem .8rem .2rem 0}
+</style>
+</head>
+<body>
+<main>
+<div class="eyebrow">Dream Travel &middot; referral program</div>
+<h1>Apply to share a trip with your players</h1>
+<p class="soft">For pickleball coaches who want to tell their own players about Ultimate Greek Pickleball: Crete All-Inclusive with Athens Option (May 14–20, 2027). Tell us a little about you. We read every application, and if it is a fit we send you your personal link and sharing kit. Would you rather lead a trip yourself? <a href="/pickleball/coach/">Apply to be a pro</a> instead.</p>
+<form class="card" id="f" autocomplete="off" novalidate>
+<label for="name">Your name</label><input id="name" type="text" required>
+<label for="email">Your email</label><input id="email" type="email" inputmode="email" required>
+<label for="phone">Phone <span class="hint">(optional)</span></label><input id="phone" type="text">
+<label for="club">Your club, studio or program</label><input id="club" type="text">
+<label for="city">City and state</label><input id="city" type="text">
+<label for="n">About how many players would you tell?</label><input id="n" type="text" placeholder="for example, 30">
+<label>How would you share it?</label><div><label class="inline"><input type="checkbox" name="how" value="Email my players"> Email my players</label> <label class="inline"><input type="checkbox" name="how" value="My newsletter"> My newsletter</label> <label class="inline"><input type="checkbox" name="how" value="Social media"> Social media</label> <label class="inline"><input type="checkbox" name="how" value="In person"> In person</label> </div>
+<label for="more">Anything else we should know? <span class="hint">(optional)</span></label><textarea id="more" style="min-height:5rem"></textarea>
+<label class="inline" style="display:block;margin-top:1rem"><input type="checkbox" id="agree"> I understand this is only for my own players and contacts, I must say I am paid when I share, and bookings that come through another coach do not count for me.</label>
+<div class="row"><a class="btn primary" id="gmail" href="#" target="_blank" rel="noopener">Send in Gmail</a><a class="btn secondary" id="mailapp" href="#">Send from my email app</a><button type="button" class="secondary" id="copy">Copy it instead</button></div>
+<div class="err" id="err" role="alert"></div>
+<p id="done" hidden><strong>Almost done.</strong> Press send in your email, and we will be in touch.</p>
+</form>
+<p class="soft">This opens an email to us from your own address. Nothing you type here is stored on this page. <a href="/go/how-it-works/">How the program works</a>.</p>
+</main>
+<script>
+(function(){
+var $=function(id){return document.getElementById(id);};
+var enc=encodeURIComponent;
+function val(id){return ($(id).value||"").trim();}
+function how(){return Array.prototype.map.call(document.querySelectorAll("input[name=how]:checked"),function(x){return x.value;}).join(", ")||"(not said)";}
+function body(){
+  return "Referral program application\n\nName: "+val("name")+"\nEmail: "+val("email")+"\nPhone: "+val("phone")+"\nClub, studio or program: "+val("club")+"\nCity and state: "+val("city")+
+  "\nAbout how many players I would tell: "+val("n")+"\nHow I would share: "+how()+"\nAnything else: "+val("more")+
+  "\n\nI understand this is only for my own players and contacts, that I must say I am paid when I share the link, and that bookings that come through another coach do not count for me.";
+}
+var SUBJECT="Referral program application";
+function refresh(){var b=body();
+  $("mailapp").href="mailto:go@dream-travel.net?subject="+enc(SUBJECT)+"&body="+enc(b);
+  $("gmail").href="https://mail.google.com/mail/?view=cm&fs=1&to=go@dream-travel.net&su="+enc(SUBJECT)+"&body="+enc(b);}
+function ok(){return val("name")&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val("email"))&&$("agree").checked;}
+function need(ev){if(!ok()){ev.preventDefault();$("err").textContent="Please add your name and email, and tick the box.";}else{$("err").textContent="";$("done").hidden=false;}}
+Array.prototype.forEach.call(document.querySelectorAll("input,textarea"),function(e){e.addEventListener("input",refresh);e.addEventListener("change",refresh);});
+$("gmail").addEventListener("click",need);$("mailapp").addEventListener("click",need);
+$("f").addEventListener("submit",function(e){e.preventDefault();});
+$("copy").addEventListener("click",function(){if(!ok()){$("err").textContent="Please add your name and email, and tick the box.";return;}
+  var t="To: go@dream-travel.net\nSubject: "+SUBJECT+"\n\n"+body();
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){$("done").hidden=false;$("err").textContent="";});});
+refresh();
+})();
+</script>
+</body>
+</html>

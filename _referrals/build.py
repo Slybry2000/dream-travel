@@ -10,11 +10,13 @@ WeTravel code, and sends the player to the trip page. Never hand-edit go/: rebui
 """
 import html, json, re, shutil, sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import kit
 
 ROOT = Path(__file__).resolve().parent.parent
 GO = ROOT / "go"
 CFG = json.loads((ROOT / "_referrals" / "coaches.json").read_text(encoding="utf-8"))
-RESERVED = {"how-it-works"}
+RESERVED = {"how-it-works", "apply"}
 STYLE = """
 :root{--ink:#0b2131;--soft:#4b5b68;--line:#d9e0e7;--bg:#f5f7fb;--accent:#4256d6}
 *{box-sizing:border-box}
@@ -104,25 +106,25 @@ def explainer():
 
     def todo(s):
         return f'<span class="todo">{esc(s)}</span>'
-    return (head("How your Dream Travel link works") + '</head>\n<body>\n<main>\n'
-        '<div class="eyebrow">Dream Travel &middot; coach referral link</div>\n'
-        '<h1>How your link works</h1>\n'
-        f'<p class="soft">You have players who would love {esc(t["title"])} ({esc(t["dates"])}). Here is how to send them, and how you get credit.</p>\n'
-        '<h2>What you get</h2>\n<ul><li>A <strong>personal link</strong> that opens a page with your name on it.</li>'
-        '<li>A <strong>personal code</strong>, shown on that page. Your players type it into the &ldquo;Discount code&rdquo; box when they book.</li></ul>\n'
-        '<h2>How to share it</h2>\n<ol><li>Send your link to your players: text, email, your group chat, your newsletter.</li>'
-        '<li>They open it, see the trip, and tap <strong>See the trip and book</strong>. The page copies your code for them.</li>'
-        '<li>At checkout they paste the code into <strong>Discount code</strong>. That is how we know they came from you.</li></ol>\n'
-        '<p class="soft">An easy message to copy: &ldquo;I am going to Crete in May with Dream Travel and there are spots open. Details here: [your link]. Use my code at checkout. I get paid a referral fee if you book, so I earn from it.&rdquo;</p>\n'
+    return (head("How the Dream Travel referral program works") + '</head>\n<body>\n<main>\n'
+        '<div class="eyebrow">Dream Travel &middot; coach referral program</div>\n'
+        '<h1>How the referral program works</h1>\n'
+        f'<p class="soft">For pickleball coaches who tell their own players about {esc(t["title"])} ({esc(t["dates"])}), and earn a referral when those players book.</p>\n'
+        '<h2>1. Apply</h2>\n<p><a href="/go/apply/">Tell us a little about you</a>. We read every application. If it is a fit, we send you your personal link and code, and a sharing kit.</p>\n'
+        '<h2>2. Share it directly</h2>\n<p>Your kit has ready-to-send messages: an email you can open in your own Gmail or email app, a social post, and a note for your newsletter. Each one says you are paid, as the law asks.</p>\n'
+        '<h2>3. Players book with your code</h2>\n<p>They open your link, tap the button, and type your code in the &ldquo;Discount code&rdquo; box at checkout. That is how we know they came from you.</p>\n'
         '<h2>What you earn</h2>\n'
-        f'<p>{todo(CFG["referral_amount"])} for each booking made with your code {todo("[PLACEHOLDER: per booking or per traveler, Rene decides]")}. '
-        f'Paid {todo("[PLACEHOLDER: when, Rene decides]")}.</p>\n'
+        f'<p><strong>{esc(CFG["referral_amount"])}</strong> for each traveler who books with your code. It is paid only if the trip actually goes. '
+        f'Exactly when it is paid, and the full terms, are in the program terms {todo("[PLACEHOLDER: terms pending attorney review]")}.</p>\n'
         '<h2>The fine print, in plain words</h2>\n<ul>'
+        '<li><strong>Direct referrals only.</strong> It counts when you tell a player yourself and they book with your code. If you pass the trip to another coach and that coach invites their players, those bookings do not count for you.</li>'
+        '<li><strong>Trips players can join on their own.</strong> It applies to trips where individuals sign up without a pro, like this one. If you want to bring a group of your own, that is a different arrangement; <a href="/pickleball/coach/">apply to be a pro</a>.</li>'
+        '<li>Always say you are paid when you share. The messages in your kit already do.</li>'
         '<li>Credit goes to the code typed at checkout. One code per booking.</li>'
         '<li>Your own booking does not count.</li>'
         '<li>A booking that is cancelled and refunded does not count.</li>'
         '<li>If a player forgets the code, tell us within 14 days of their booking and we will check and credit you.</li>'
-        '<li>Always say you are paid when you share your link (the message above does). Please share your code with your players only, not on public coupon sites. It has a limit on how many times it can be used.</li></ul>\n'
+        '<li>Share your code with your own players only, not on public coupon sites. It has a limit on how many times it can be used.</li></ul>\n'
         '<h2>Questions</h2>\n<p>Write Rene at rene.piard@dream-travel.net.</p>\n'
         '</main>\n</body>\n</html>\n')
 
@@ -154,6 +156,10 @@ def main():
     for c in coaches:
         (GO / c["slug"]).mkdir(exist_ok=True)
         (GO / c["slug"] / "index.html").write_text(coach_page(c), encoding="utf-8")
+        (GO / c["slug"] / "share").mkdir(exist_ok=True)
+        (GO / c["slug"] / "share" / "index.html").write_text(kit.toolkit_page(c, CFG, head, esc), encoding="utf-8")
+    (GO / "apply").mkdir(exist_ok=True)
+    (GO / "apply" / "index.html").write_text(kit.apply_page(CFG, head, esc), encoding="utf-8")
     (GO / "how-it-works").mkdir(exist_ok=True)
     (GO / "how-it-works" / "index.html").write_text(page, encoding="utf-8")
     print(f"built {len(coaches)} coach page(s) + how-it-works")
