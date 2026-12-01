@@ -33,16 +33,34 @@
       return !!(saved && /^[0-9a-f]{16}$/.test(saved.id || "") && Date.now() - (saved.t || 0) < 90 * 24 * 3600 * 1000);
     } catch (e) { return false; }
   })();
-  if (known) SEEN_KEY = "dt_call_v1";    // their own memory of closing it, separate from the newsletter one
 
-  function readSeen() {
-    try { return JSON.parse(localStorage.getItem(SEEN_KEY) || "null") || {}; } catch (e) { return {}; }
+  // Two separate memories: one for the newsletter ask, one for the "book a call" popup.
+  var CALL_KEY = "dt_call_v1";
+  function readKey(k) {
+    try { return JSON.parse(localStorage.getItem(k) || "null") || {}; } catch (e) { return {}; }
   }
-  function recentlyHandled() { return Date.now() < (readSeen().until || 0); }
-  function hasJoined() { return !!readSeen().joined; }
-  function remember(days, joined) {
-    try { localStorage.setItem(SEEN_KEY, JSON.stringify({ until: Date.now() + days * 864e5, joined: !!joined || hasJoined() })); } catch (e) {}
+  function writeKey(k, o) { try { localStorage.setItem(k, JSON.stringify(o)); } catch (e) {} }
+  function hasJoined() { return !!readKey(SEEN_KEY).joined; }
+
+  // Who gets the call popup as their main popup: people we know, and people who already signed up for the newsletter.
+  // Everyone else gets the newsletter ask first, and the call popup only if they dismiss it and keep browsing (see below).
+  var joinedAtLoad = hasJoined();
+  var callMode = known || joinedAtLoad;
+  var COPY_VARIANT = known ? "known" : joinedAtLoad ? "joined" : "visitor";
+
+  function recentlyHandled() { return Date.now() < (readKey(callMode ? CALL_KEY : SEEN_KEY).until || 0); }
+  function callHandled() { return Date.now() < (readKey(CALL_KEY).until || 0); }
+  function remember(days, joined) {   // the newsletter ask was closed or answered
+    var prev = readKey(SEEN_KEY);
+    writeKey(SEEN_KEY, { until: Date.now() + days * 864e5, joined: !!joined || !!prev.joined, closedAt: joined ? prev.closedAt || 0 : Date.now() });
   }
+  function rememberCall(days) { writeKey(CALL_KEY, { until: Date.now() + days * 864e5 }); }
+
+  // Data-driven wait before the call popup follows a dismissed newsletter ask.
+  // The site's own visit log (85 sessions, 30 Nov 2026) shows real visits are short: the middle of the genuinely engaged
+  // visits was 9 seconds of active time and only 1 of 5 stayed past 30 seconds. A 60 second wait would almost never fire,
+  // so this is 30 seconds. Revisit once the visit log has more engaged sessions (dt-visits /visits, "secs").
+  var CALL_AFTER_DISMISS_MS = 30000;
 
   // The front page shows the trip pages inside itself; only the outer page gets a popup and tab.
   try { if (window.self !== window.top) return; } catch (e) { return; }
@@ -104,13 +122,13 @@
 
   // The small "Trip updates" tab: always there after the popup is closed, so people can still sign up later.
   function showPill() {
-    if (pill || hasJoined()) return;
+    if (pill || (!callMode && hasJoined())) return;
     ensureStyle();
     pill = document.createElement("button");
     pill.type = "button";
     pill.className = "dtn-pill";
-    pill.setAttribute("aria-label", known ? "Book your call with Rene" : "Get trip updates by email");
-    pill.innerHTML = known
+    pill.setAttribute("aria-label", callMode ? "Book your call with Rene" : "Get trip updates by email");
+    pill.innerHTML = callMode
       ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Book a call with Rene'
       : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Get trip updates';
     pill.addEventListener("click", function () { open(); });
@@ -125,7 +143,8 @@
   }
 
   // The popup for people we are already talking to: a thank-you and a way to book a call. Nothing is collected.
-  function buildCall() {
+  function buildCall(variant) {
+    variant = variant || COPY_VARIANT;
     ensureStyle();
     isOpen = true;
     hidePill();
@@ -141,7 +160,12 @@
         '<div class="dtn-body"><div class="dtn-main">' +
           '<p class="dtn-kick">Thank you for visiting</p>' +
           '<h2 class="dtn-h" id="dtn-title">Thanks for taking the time to visit. <em>Book your call with Rene.</em></h2>' +
-          '<p class="dtn-p">You have already been in touch with us, so the easiest next step is a short conversation. Tell Rene what you have in mind and a trip gets shaped around it. No pressure.</p>' +
+          '<p class="dtn-p">' + (variant === "known"
+            ? 'You have already been in touch with us, so the easiest next step is a short conversation.'
+            : variant === "joined"
+              ? 'You are on our list for trip updates. If a trip is on your mind, the easiest next step is a short conversation.'
+              : 'If a trip is on your mind, the easiest next step is a short conversation.') +
+            ' Tell Rene what you have in mind and a trip gets shaped around it. No pressure.</p>' +
           '<div class="dtn-form"><a class="dtn-btn dtn-link" href="' + BOOK_URL + '" target="_blank" rel="noopener">Book your call with Rene</a></div>' +
           '<button class="dtn-no" type="button">Maybe later</button>' +
         '</div></div>' +
@@ -149,7 +173,7 @@
     document.body.appendChild(back);
     var lastFocus = document.activeElement;
     function close() {
-      remember(HIDE_DAYS_CLOSED);
+      rememberCall(HIDE_DAYS_CLOSED);
       back.classList.remove("dtn-on");
       setTimeout(function () {
         if (back.parentNode) back.parentNode.removeChild(back);
@@ -173,7 +197,7 @@
     back.querySelector(".dtn-x").addEventListener("click", close);
     back.querySelector(".dtn-no").addEventListener("click", close);
     back.addEventListener("click", function (e) { if (e.target === back) close(); });
-    back.querySelector(".dtn-link").addEventListener("click", function () { remember(HIDE_DAYS_CLOSED); });
+    back.querySelector(".dtn-link").addEventListener("click", function () { rememberCall(HIDE_DAYS_CLOSED); });
     requestAnimationFrame(function () {
       requestAnimationFrame(function () {
         back.classList.add("dtn-on");
@@ -183,7 +207,7 @@
   }
 
   function build() {
-    if (known) return buildCall();
+    if (callMode) return buildCall();
     ensureStyle();
     isOpen = true;
     hidePill();
@@ -224,6 +248,7 @@
 
     function close(days, joined) {
       remember(days, joined);
+      if (!joined) scheduleEscalation(CALL_AFTER_DISMISS_MS);   // dismissed, and still on the site: the call popup follows
       back.classList.remove("dtn-on");
       setTimeout(function () {
         if (back.parentNode) back.parentNode.removeChild(back);
@@ -337,8 +362,27 @@
   });
   window.dtNewsletterOpen = open;
 
+  // Someone who dismissed the newsletter ask and is still on the site gets the call popup, once.
+  var escTimer = null;
+  function scheduleEscalation(ms) {
+    if (callMode || callHandled() || escTimer) return;
+    escTimer = setTimeout(function () {
+      escTimer = null;
+      if (callHandled()) return;
+      if (isOpen) { scheduleEscalation(10000); return; }   // something is on screen: try again shortly
+      buildCall("visitor");
+    }, ms);
+  }
+
   function start() {
-    if (hasJoined() && !forced) return;
+    if (!callMode && !forced) {
+      // They dismissed the newsletter ask on an earlier page or visit and came back: the call popup follows without waiting the full 30 s again.
+      var ns = readKey(SEEN_KEY);
+      if (ns.closedAt && !ns.joined && !callHandled()) {
+        var since = Date.now() - ns.closedAt;
+        scheduleEscalation(since >= CALL_AFTER_DISMISS_MS ? DELAY_MS : Math.max(3000, CALL_AFTER_DISMISS_MS - since));
+      }
+    }
     if (!autoShow) { setTimeout(showPill, 2500); return; }
     if (forced) { setTimeout(autoOpen, 600); return; }
     setTimeout(autoOpen, DELAY_MS);
