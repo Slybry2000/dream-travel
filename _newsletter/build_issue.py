@@ -135,7 +135,7 @@ def render(trips, subject):
   <tr><td style="padding:6px 32px 34px">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef6f2;border-radius:12px"><tr><td style="padding:22px 24px">
       <div style="font:500 20px/1.2 {SERIF};color:{INK};padding-bottom:6px">Want something for your own group?</div>
-      <p style="margin:0 0 14px;font:400 14px/1.55 {SANS};color:{TEXT}">Tell Rene where you want to go and who is coming. He will shape a trip around it.</p>
+      <p style="margin:0 0 14px;font:400 14px/1.55 {SANS};color:{TEXT}">Tell Rene where you want to go and who is coming. Rene will shape a trip around it.</p>
       <a href="{esc(tag(SITE + '/planning/'))}" style="display:inline-block;padding:11px 20px;font:600 14px/1 {SANS};color:#fff;background:{FOREST};border-radius:999px;text-decoration:none">Plan a trip with Rene</a>
     </td></tr></table>
   </td></tr>

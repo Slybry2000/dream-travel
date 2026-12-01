@@ -1,4 +1,8 @@
 /* Dream Travel newsletter popup.
+   People we are already in touch with (they arrived through one of our emails, which carries their private
+   visitor code, remembered by journey-path.js for 90 days) never see the newsletter ask. They get
+   "Thanks for visiting, book your call with Rene" instead, with the same timing and a small tab afterwards.
+   Test the call version with ?call=1 on any page.
    Self-contained: injects its own styles, no other files needed.
    Add to any page with:  <script src="/newsletter-popup.js" defer></script>
    Test any time by opening a page with  ?newsletter=1  (ignores the "already seen" memory). */
@@ -15,7 +19,21 @@
   var DELAY_MS = 9000;                    // show after this long on the page
   var SCROLL_TRIGGER = 0.4;               // or after scrolling this far down
 
-  var forced = /[?&]newsletter=1\b/.test(location.search);
+  var BOOK_URL = "/g/call";               // Rene's booking page (a short link that opens the calendar)
+  var qs = new URLSearchParams(location.search);
+  var forcedCall = qs.get("call") === "1";
+  var forced = /[?&]newsletter=1\b/.test(location.search) || forcedCall;
+
+  // Someone we have been in contact with: their visitor code is in the link they came from, or remembered from an earlier visit.
+  var known = forcedCall || (function () {
+    try {
+      var fresh = qs.get("dt_t") || qs.get("t");
+      if (fresh && /^[0-9a-f]{16}$/.test(fresh)) return true;
+      var saved = JSON.parse(localStorage.getItem("dt_visitor") || "null");
+      return !!(saved && /^[0-9a-f]{16}$/.test(saved.id || "") && Date.now() - (saved.t || 0) < 90 * 24 * 3600 * 1000);
+    } catch (e) { return false; }
+  })();
+  if (known) SEEN_KEY = "dt_call_v1";    // their own memory of closing it, separate from the newsletter one
 
   function readSeen() {
     try { return JSON.parse(localStorage.getItem(SEEN_KEY) || "null") || {}; } catch (e) { return {}; }
@@ -56,6 +74,7 @@
     ".dtn-x:hover{background:#fff}",
     ".dtn-no{display:inline-block;margin-top:10px;padding:6px 0;font:inherit;font-size:13px;color:#5b6b75;background:none;border:0;text-decoration:underline;cursor:pointer}",
     ".dtn-done{text-align:left}",
+    ".dtn-link{display:block;text-align:center;text-decoration:none;color:#fff}",
     ".dtn-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}",
     ".dtn-pill{position:fixed;right:16px;bottom:16px;z-index:2147482000;display:flex;align-items:center;gap:8px;padding:11px 16px;font:600 13px/1 Poppins,system-ui,sans-serif;color:#00120b;background:#fba676;border:0;border-radius:999px;box-shadow:0 6px 22px rgba(0,0,0,.3);cursor:pointer;opacity:0;transform:translateY(10px);transition:opacity .3s,transform .3s,background .2s}",
     ".dtn-pill.dtn-on{opacity:1;transform:none}",
@@ -90,8 +109,10 @@
     pill = document.createElement("button");
     pill.type = "button";
     pill.className = "dtn-pill";
-    pill.setAttribute("aria-label", "Get trip updates by email");
-    pill.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Get trip updates';
+    pill.setAttribute("aria-label", known ? "Book your call with Rene" : "Get trip updates by email");
+    pill.innerHTML = known
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Book a call with Rene'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Get trip updates';
     pill.addEventListener("click", function () { open(); });
     document.body.appendChild(pill);
     requestAnimationFrame(function () { requestAnimationFrame(function () { if (pill) pill.classList.add("dtn-on"); }); });
@@ -103,7 +124,66 @@
     setTimeout(function () { if (p.parentNode) p.parentNode.removeChild(p); }, 320);
   }
 
+  // The popup for people we are already talking to: a thank-you and a way to book a call. Nothing is collected.
+  function buildCall() {
+    ensureStyle();
+    isOpen = true;
+    hidePill();
+    var back = document.createElement("div");
+    back.className = "dtn-back";
+    back.setAttribute("role", "dialog");
+    back.setAttribute("aria-modal", "true");
+    back.setAttribute("aria-labelledby", "dtn-title");
+    back.innerHTML =
+      '<div class="dtn-card">' +
+        '<button class="dtn-x" type="button" aria-label="Close">&times;</button>' +
+        '<div class="dtn-pic" style="background-image:url(\'' + PHOTO + '\')"></div>' +
+        '<div class="dtn-body"><div class="dtn-main">' +
+          '<p class="dtn-kick">Thank you for visiting</p>' +
+          '<h2 class="dtn-h" id="dtn-title">Thanks for taking the time to visit. <em>Book your call with Rene.</em></h2>' +
+          '<p class="dtn-p">You have already been in touch with us, so the easiest next step is a short conversation. Tell Rene what you have in mind and a trip gets shaped around it. No pressure.</p>' +
+          '<div class="dtn-form"><a class="dtn-btn dtn-link" href="' + BOOK_URL + '" target="_blank" rel="noopener">Book your call with Rene</a></div>' +
+          '<button class="dtn-no" type="button">Maybe later</button>' +
+        '</div></div>' +
+      '</div>';
+    document.body.appendChild(back);
+    var lastFocus = document.activeElement;
+    function close() {
+      remember(HIDE_DAYS_CLOSED);
+      back.classList.remove("dtn-on");
+      setTimeout(function () {
+        if (back.parentNode) back.parentNode.removeChild(back);
+        isOpen = false;
+        showPill();
+        document.removeEventListener("keydown", onKey);
+        if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} }
+      }, 380);
+    }
+    function onKey(e) {
+      if (e.key === "Escape") close();
+      if (e.key === "Tab") {
+        var list = Array.prototype.filter.call(back.querySelectorAll("button, a"), function (n) { return n.offsetParent !== null; });
+        if (!list.length) return;
+        var first = list[0], last = list[list.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    }
+    document.addEventListener("keydown", onKey);
+    back.querySelector(".dtn-x").addEventListener("click", close);
+    back.querySelector(".dtn-no").addEventListener("click", close);
+    back.addEventListener("click", function (e) { if (e.target === back) close(); });
+    back.querySelector(".dtn-link").addEventListener("click", function () { remember(HIDE_DAYS_CLOSED); });
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        back.classList.add("dtn-on");
+        setTimeout(function () { try { back.querySelector(".dtn-link").focus({ preventScroll: true }); } catch (e) {} }, 420);
+      });
+    });
+  }
+
   function build() {
+    if (known) return buildCall();
     ensureStyle();
     isOpen = true;
     hidePill();
