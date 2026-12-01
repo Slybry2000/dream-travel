@@ -10,12 +10,6 @@
   "referral_amount": "$100 per person",
   "auto_redirect": false,
   "beacon": "https://dt-visits.pages.dev/v",
-  "coaches": [
-    {
-      "slug": "test-coach",
-      "name": "Test Coach",
-      "active": true
-    }
-  ],
+  "coaches": [],
   "lead_endpoint": "https://script.google.com/macros/s/AKfycbwS5miG7nGKpDtnXloKesyEq22m03hb1seBKIc5B3ZPybbRg29X72V9hYUrEyy9-RvZ/exec"
 }
