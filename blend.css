@@ -47,6 +47,8 @@
 .about-band h2 { font-size: clamp(26px, 3vw, 40px); }
 .about-band p { max-width: 600px; margin: 16px auto 0; font-size: clamp(16px, 1.2vw, 18px); }
 .about-band .button { margin-top: 24px; }
+.about-band h3 { margin-top: 34px; font-size: clamp(22px, 2vw, 28px); }
+.about-band h3 + p { margin-top: 8px; }
 .header-phone { white-space: nowrap; } .desktop-nav { gap: clamp(14px, 1.9vw, 42px); }
 @media (max-width: 1180px) { .header-phone { display: none; } }
 
