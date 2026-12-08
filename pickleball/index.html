@@ -18,6 +18,31 @@
   <link rel="stylesheet" href="styles.css?v=pb-2">
   <script src="site.js?v=pb-1" defer></script>
   <link rel="stylesheet" href="/blend.css?v=10">
+  <style>
+    .soon { background: var(--paper); }
+    .soon__card { max-width: 780px; margin: 0 auto; padding: clamp(28px, 6vw, 64px) clamp(20px, 6vw, 64px); text-align: center; border: 1px solid var(--line); border-top: 6px solid var(--peach-deep); background: #fff; }
+    .soon__card h2 { margin-bottom: 18px; text-wrap: balance; font-size: clamp(38px, 6vw, 62px); line-height: 1; }
+    .soon__card p { margin: 0 auto 16px; max-width: 620px; }
+    .soon__card .soon__lead { color: var(--ink); font-weight: 600; font-size: 19px; }
+    .soon__card .soon__ask { margin-top: 28px; }
+    .soon__card .button { margin-top: 14px; cursor: pointer; }
+    .suggest { width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: 28px clamp(18px, 5vw, 36px); overflow-y: auto; border: 0; border-radius: 8px; background: var(--paper); color: var(--text); }
+    .suggest::backdrop { background: rgba(0, 18, 11, .72); }
+    .suggest h2 { margin: 0 0 16px; font: 400 clamp(32px, 7vw, 42px)/1.05 "Newsreader", Georgia, serif; letter-spacing: 0; text-transform: none; color: var(--ink); }
+    .suggest__close { float: right; margin: -12px -8px 0 12px; padding: 8px; border: 0; background: none; color: var(--ink); text-decoration: underline; cursor: pointer; }
+    .suggest form { clear: both; }
+    .suggest label { display: block; margin-bottom: 14px; font-weight: 600; font-size: 15px; color: var(--ink); }
+    .suggest label span { font-weight: 400; }
+    .suggest input, .suggest select, .suggest textarea { display: block; width: 100%; min-height: 48px; margin-top: 5px; padding: 10px 12px; border: 1px solid #8a979f; border-radius: 6px; background: #fff; color: var(--ink); font: 400 16px/1.45 var(--body); }
+    .suggest textarea { resize: vertical; }
+    .suggest .button { width: 100%; min-height: 52px; cursor: pointer; }
+    .suggest .button[disabled] { opacity: .6; cursor: wait; }
+    .suggest__small { margin: 0 0 12px; font-size: 14px; }
+    .suggest__fail { margin-top: 12px; color: #a12a2a; }
+    .suggest__fail a { text-decoration: underline; }
+    .suggest__thanks { clear: both; font-size: 18px; }
+    .suggest__hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  </style>
 <script defer src="https://dt-visits.pages.dev/t.js"></script></head>
 <body class="home" data-discovery-layout="orbit" data-type-system="journal" data-flourishes="on">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -108,6 +133,17 @@
     <section class="cat-band cat-band--more cat-band--slim" id="join-a-trip" aria-label="Join a trip"><a class="cat-tile cat-tile--wide" href="/trips/library-9mqqye8/pickleball/#join"><img src="/pickleball/images/photos/pickleball-santorini.webp" alt="" loading="lazy"><span class="cat-tile__text"><small>Open for booking &middot; May and September 2027</small>Join a pickleball trip to Greece</span></a></section>
     <section class="cat-band cat-band--more cat-band--slim" id="sample-trips" aria-label="Trip ideas"><a class="cat-tile cat-tile--wide" href="/trips/library-9mqqye8/pickleball/#ideas"><img src="/pickleball/images/photos/pickleball-santorini.webp" alt="" loading="lazy"><span class="cat-tile__text"><small>3 trip ideas &middot; no dates yet</small>See pickleball trip ideas</span></a><p class="cat-band__all"><a href="/trips/library-9mqqye8/">See all trip ideas</a></p></section>
 
+    <section class="soon section-pad" id="coming-soon" aria-labelledby="soon-title">
+      <div class="soon__card">
+        <h2 id="soon-title">More Exciting Destinations Coming Soon!</h2>
+        <p class="soon__lead">The world is our pickleball court!</p>
+        <p>We are already working with pickleball clubs and resorts to develop exciting new travel experiences in Vietnam, Italy, Iceland, and additional destinations throughout France and Spain.</p>
+        <p class="soon__lead soon__ask">Have another destination in mind? We'd love to hear from you!</p>
+        <p>Whether you are an individual traveler, a pickleball club, a coach, or a group of friends, share your dream destination with us. We'll explore the possibilities and work toward creating an unforgettable pickleball travel experience.</p>
+        <button class="button button--black" type="button" aria-haspopup="dialog" data-suggest-open>Suggest a Destination</button>
+      </div>
+    </section>
+
     <section class="host-options section-pad" id="hosting" aria-labelledby="hosting-title">
       <div class="section-heading section-heading--center"><h2 id="hosting-title">Bring your players, host the trip</h2><p>Run a club, teach lessons, organize a league? Your members already want to travel with you.</p></div>
       <svg class="flourish flourish--host-route" viewBox="0 0 1200 190" aria-hidden="true"><path pathLength="1" d="M72 119C230 34 351 153 517 84C670 20 806 47 1122 116"></path><circle cx="72" cy="119" r="8"></circle><circle cx="600" cy="62" r="8"></circle><circle cx="1122" cy="116" r="8"></circle></svg>
@@ -163,6 +199,66 @@
     </div>
     <div class="footer-bottom"><span>© 2026 Dream Travel · Site by <a href="https://perseidechocreations.com/" style="color:inherit;text-decoration:underline">Perseid Echo Creations</a></span><span>Greece trips operated with Ultimate Pickleball Greece Vacation. Prices per person, double occupancy. Photos are illustrative.</span></div>
   </footer>
+  <dialog class="suggest" id="suggest" aria-labelledby="suggest-title">
+    <button class="suggest__close" type="button" data-suggest-close>Close</button>
+    <h2 id="suggest-title">Suggest a Destination</h2>
+    <form id="suggest-form">
+      <div class="suggest__hp" aria-hidden="true"><label>Leave this empty <input type="text" name="company_site" tabindex="-1" autocomplete="off"></label></div>
+      <label>Name<input type="text" name="name" autocomplete="name" maxlength="160" required></label>
+      <label>Email<input type="email" name="email" autocomplete="email" maxlength="160" required></label>
+      <label>Destination<input type="text" name="destination" maxlength="200" required></label>
+      <label>Who is traveling?<select name="who" required><option value="">Choose one</option><option>Just me</option><option>A pickleball club</option><option>A coach and players</option><option>A group of friends</option><option>Something else</option></select></label>
+      <label>Note <span>(optional)</span><textarea name="note" rows="3" maxlength="2000"></textarea></label>
+      <p class="suggest__small">We use this only to reply about your idea.</p>
+      <button class="button button--black" type="submit">Send my idea</button>
+      <p class="suggest__fail" role="alert" hidden>That didn't go through. Please try again, or <a href="mailto:go@dream-travel.net">email us your idea</a>.</p>
+    </form>
+    <p class="suggest__thanks" role="status" tabindex="-1" hidden>Thank you! We have your idea, and a real person from Dream Travel will be in touch.</p>
+  </dialog>
+  <script>
+  (function () {
+    // Same Google script that receives the referral "I'm interested" entries.
+    var ENDPOINT = 'https://script.google.com/macros/s/AKfycbwS5miG7nGKpDtnXloKesyEq22m03hb1seBKIc5B3ZPybbRg29X72V9hYUrEyy9-RvZ/exec';
+    var q = new URLSearchParams(location.search);
+    // Local testing only: ?endpoint=http://localhost:9099/
+    if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && q.get('endpoint')) ENDPOINT = q.get('endpoint');
+
+    var dialog = document.getElementById('suggest');
+    var form = document.getElementById('suggest-form');
+    var send = form.querySelector('[type=submit]');
+    var fail = form.querySelector('.suggest__fail');
+    var thanks = dialog.querySelector('.suggest__thanks');
+
+    document.querySelector('[data-suggest-open]').addEventListener('click', function () {
+      if (!thanks.hidden) { thanks.hidden = true; form.hidden = false; form.reset(); }
+      fail.hidden = true;
+      dialog.showModal();
+    });
+    dialog.querySelector('[data-suggest-close]').addEventListener('click', function () { dialog.close(); });
+
+    function done() { form.hidden = true; thanks.hidden = false; thanks.focus(); }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (send.disabled) return;
+      var f = new FormData(form);
+      if (f.get('company_site')) { done(); return; } // bots: pretend, send nothing
+      f.delete('company_site');
+      var answers = Object.fromEntries(f);
+      fail.hidden = true;
+      send.disabled = true; send.textContent = 'Sending…';
+      fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ form: 'pickleball-destination', submitted_at: new Date().toISOString(), test: q.get('test') === '1', answers: answers }) })
+        .then(function (r) { if (!r.ok) throw new Error('status ' + r.status); return r.json(); })
+        .then(function (j) { if (!j || j.ok !== true) throw new Error('not ok'); done(); })
+        .catch(function () {
+          fail.querySelector('a').href = 'mailto:go@dream-travel.net?subject=' + encodeURIComponent('Pickleball destination idea') + '&body=' + encodeURIComponent(Object.keys(answers).map(function (k) { return k + ': ' + answers[k]; }).join('\n'));
+          fail.hidden = false;
+        })
+        .then(function () { send.disabled = false; send.textContent = 'Send my idea'; });
+    });
+  })();
+  </script>
 <script src="/newsletter-popup.js" defer></script>
 </body>
 </html>
