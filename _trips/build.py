@@ -254,6 +254,7 @@ def itinerary(t):
 {site_footer()}
   <script src="{BASE}/trips.js?v={VERSION}" defer></script>
   <script src="/journey-path.js?v=1" data-page="trips" defer></script>
+  <script src="/newsletter-popup.js" defer></script>
 </body>
 </html>
 """
@@ -414,6 +415,7 @@ def destination(slug, name, trips, meta, lib, by_country, cat=None):
 {site_footer()}
   <script src="{BASE}/trips.js?v={VERSION}" defer></script>
   <script src="/journey-path.js?v=1" data-page="trips" defer></script>
+  <script src="/newsletter-popup.js" defer></script>
 </body>
 </html>
 """
@@ -442,6 +444,7 @@ def category(slug, name, trips, lib, by_country):
 {site_footer()}
   <script src="{BASE}/trips.js?v={VERSION}" defer></script>
   <script src="/journey-path.js?v=1" data-page="trips" defer></script>
+  <script src="/newsletter-popup.js" defer></script>
 </body>
 </html>
 """
@@ -484,6 +487,7 @@ def library(by_country, dests, lib):
 {site_footer()}
   <script src="{BASE}/trips.js?v={VERSION}" defer></script>
   <script src="/journey-path.js?v=1" data-page="trips" defer></script>
+  <script src="/newsletter-popup.js" defer></script>
 </body>
 </html>
 """
