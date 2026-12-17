@@ -307,3 +307,6 @@ h2 { font-size: clamp(38px, 4vw, 62px); } h3 { font-size: clamp(28px, 2.5vw, 42p
 @media (max-width: 760px) { .trip-showcase { padding: 0 20px 54px; } .trip-showcase__intro { padding: 56px 0 24px; text-align: left; } .trip-showcase__intro p { margin-inline: 0; } .trip-rail { padding: 0; } .trip-card { min-height: 400px; } }
 
 .host-options__note + .host-options__note { margin-top: 14px; font-size: 15px; } .host-options__note a { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Sample-trip card: Rene's note that itineraries are samples and can be customized */
+.cat-band__note { max-width: 62ch; margin: 18px auto 0; padding: 0 var(--gutter); text-align: center; font-size: 1rem; line-height: 1.6; color: var(--text); }
