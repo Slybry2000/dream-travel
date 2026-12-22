@@ -225,3 +225,12 @@ the 2026-11-23 build forgot the last two.
 
 Finish with a plain checklist to Bryan: for each trip, which of the five are done, which are
 missing, and what Rene must decide.
+
+## Coming Soon destination cards (pickleball page), added 2026-12-22
+For a destination Rene is still developing (no itinerary, dates or price), do NOT build a WeTravel trip. Add one
+`<li class="cat-tile">` to the New Destinations grid in `/pickleball/index.html` (photo, NEW, country, place, Coming Soon; no link).
+- Never name the prospective venue on the site or in this public repo, and never use the venue's own photos without its permission.
+- Photo: free Unsplash license only (not Unsplash+), location confirmed on its page, cropped 4:5 to 800x1000 WEBP as
+  `pickleball/images/photos/soon-<place>.webp`. Used so far: Piedmont `rjutIm-5fNc`, Cadiz `JgUtLwlUy5o`,
+  French Riviera `5wSTD4OwPFo`, Da Nang `qvAyg0KW8DI` (unsplash.com/photos/<id>).
+- When the real trip is ready, follow the procedure above and remove its Coming Soon card.

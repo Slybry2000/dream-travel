@@ -20,6 +20,16 @@
   <link rel="stylesheet" href="/blend.css?v=12">
   <style>
     .soon { background: var(--paper); }
+    .soon__new { max-width: 1240px; margin: 0 auto clamp(40px, 6vw, 72px); }
+    .soon__new h2 { margin-bottom: clamp(24px, 3vw, 40px); text-align: center; }
+    .soon__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+    .soon__grid .cat-tile { min-height: 0; aspect-ratio: 4 / 5; }
+    .soon__grid .cat-tile:hover img { transform: none; }
+    .soon__grid .cat-tile::after { background: linear-gradient(180deg, transparent 22%, rgba(0,18,11,.66) 55%, rgba(0,18,11,.92)); }
+    .soon__grid .cat-tile__text { padding: 18px; font-size: clamp(26px, 2.5vw, 36px); }
+    .soon__status { display: block; margin-top: 10px; font: 600 13px/1.3 "Poppins", sans-serif; letter-spacing: .02em; }
+    @media (max-width: 900px) { .soon__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
+    @media (max-width: 480px) { .soon__grid .cat-tile__text { padding: 14px 12px; font-size: 24px; } .soon__grid .cat-tile__badge { top: 12px; left: 12px; } }
     .soon__card { max-width: 780px; margin: 0 auto; padding: clamp(28px, 6vw, 64px) clamp(20px, 6vw, 64px); text-align: center; border: 1px solid var(--line); border-top: 6px solid var(--peach-deep); background: #fff; }
     .soon__card h2 { margin-bottom: 18px; text-wrap: balance; font-size: clamp(38px, 6vw, 62px); line-height: 1; }
     .soon__card p { margin: 0 auto 16px; max-width: 620px; }
@@ -141,6 +151,15 @@
     <section class="cat-band cat-band--more cat-band--slim" id="sample-trips" aria-label="Trip ideas"><a class="cat-tile cat-tile--wide" href="/trips/library-9mqqye8/pickleball/#ideas"><img src="/pickleball/images/photos/pickleball-santorini.webp" alt="" loading="lazy"><span class="cat-tile__text"><small>3 trip ideas &middot; no dates yet</small>See pickleball trip ideas</span></a><p class="cat-band__all"><a href="/trips/library-9mqqye8/">See all trip ideas</a></p></section>
 
     <section class="soon section-pad" id="coming-soon" aria-labelledby="soon-title">
+      <div class="soon__new">
+        <h2 id="soon-new-title">New Destinations</h2>
+        <ul class="soon__grid" aria-labelledby="soon-new-title">
+          <li class="cat-tile"><img src="/pickleball/images/photos/soon-piedmont.webp" alt="Vineyard hills near Alba in Piedmont, Italy" width="800" height="1000" loading="lazy"><span class="cat-tile__badge">New</span><span class="cat-tile__text"><small>Italy</small>Piedmont (Alba)<span class="soon__status">Coming Soon</span></span></li>
+          <li class="cat-tile"><img src="/pickleball/images/photos/soon-cadiz.webp" alt="The beach and cathedral in Cádiz, Spain" width="800" height="1000" loading="lazy"><span class="cat-tile__badge">New</span><span class="cat-tile__text"><small>Spain</small>Cádiz<span class="soon__status">Coming Soon</span></span></li>
+          <li class="cat-tile"><img src="/pickleball/images/photos/soon-french-riviera.webp" alt="Rooftops and the harbor in Cannes on the French Riviera" width="800" height="1000" loading="lazy"><span class="cat-tile__badge">New</span><span class="cat-tile__text"><small>France</small>French Riviera<span class="soon__status">Coming Soon</span></span></li>
+          <li class="cat-tile"><img src="/pickleball/images/photos/soon-da-nang.webp" alt="The city beach in Da Nang, Vietnam" width="800" height="1000" loading="lazy"><span class="cat-tile__badge">New</span><span class="cat-tile__text"><small>Vietnam</small>Da Nang<span class="soon__status">Coming Soon</span></span></li>
+        </ul>
+      </div>
       <div class="soon__card">
         <h2 id="soon-title">More Exciting Destinations Coming Soon!</h2>
         <p class="soon__lead">The world is our pickleball court!</p>
