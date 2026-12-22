@@ -286,6 +286,15 @@ def split_hero(kicker, lead, script, lede, slides):
 IDEAS_HEAD = """<div class="tl-ideas-head" id="ideas"><h2>Trip ideas</h2>
       <p class="tl-ideas-head__note"><b class="tl-ideas-head__icon" aria-hidden="true">i</b><span><strong>These are samples only.</strong> They are starting points with no dates or prices, not booked trips. Tell us your group and we shape one around you.</span></p></div>"""
 
+# Pickleball samples are being developed with clubs and partners (Rene's wording, 2026-12-08).
+IDEAS_HEAD_PICKLEBALL = """<div class="tl-ideas-head" id="ideas"><h2>Trip ideas</h2>
+      <p class="tl-ideas-head__note"><b class="tl-ideas-head__icon" aria-hidden="true">i</b><span><strong>Our sample itineraries</strong> showcase the experiences we are developing in collaboration with local pickleball clubs and destination partners. These programs can be customized to meet the interests, preferences, and needs of your group. Dates and prices are set with your group.</span></p></div>"""
+
+
+def ideas_head(cat=None):
+    return IDEAS_HEAD_PICKLEBALL if cat == "pickleball" else IDEAS_HEAD
+
+
 LIVE = []   # trips with real dates and prices; filled in main()
 
 
@@ -405,7 +414,7 @@ def destination(slug, name, trips, meta, lib, by_country, cat=None):
   <main>
 {split_hero(count, kicker, esc(name), esc(intro[0]), slides)}
 {live_section(cat=cat, country=slug)}
-    {IDEAS_HEAD}
+    {ideas_head(cat)}
 {tabs(lib, by_country, cat, slug)}
     <section class="tl-grid-wrap" id="trips"><div class="tl-grid">
 {cards}
@@ -434,7 +443,7 @@ def category(slug, name, trips, lib, by_country):
   <main>
 {split_hero(count, "Group trips for", esc(name), esc(lede), slides)}
 {live_section(cat=slug)}
-    {IDEAS_HEAD}
+    {ideas_head(slug)}
 {tabs(lib, by_country, slug)}
     <section class="tl-grid-wrap" id="trips"><div class="tl-grid">
 {cards}
