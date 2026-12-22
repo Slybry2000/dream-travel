@@ -230,7 +230,8 @@ missing, and what Rene must decide.
 For a destination Rene is still developing (no itinerary, dates or price), do NOT build a WeTravel trip. Add one
 `<li class="cat-tile">` to the New Destinations grid in `/pickleball/index.html` (photo, NEW, country, place, Coming Soon; no link).
 - Never name the prospective venue on the site or in this public repo, and never use the venue's own photos without its permission.
+- Look at the venue's own photos first and pick a stock photo with the same feel (beach, hills, village), not just the same region.
 - Photo: free Unsplash license only (not Unsplash+), location confirmed on its page, cropped 4:5 to 800x1000 WEBP as
-  `pickleball/images/photos/soon-<place>.webp`. Used so far: Piedmont `rjutIm-5fNc`, Cadiz `JgUtLwlUy5o`,
-  French Riviera `5wSTD4OwPFo`, Da Nang `qvAyg0KW8DI` (unsplash.com/photos/<id>).
+  `pickleball/images/photos/soon-<place>.webp`. Used so far: Piedmont `rjutIm-5fNc`, Cadiz `Aqk1Ey_MlfY`,
+  French Riviera `b3AKjguUqpM`, Da Nang `qvAyg0KW8DI` (unsplash.com/photos/<id>).
 - When the real trip is ready, follow the procedure above and remove its Coming Soon card.
