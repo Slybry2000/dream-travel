@@ -239,7 +239,7 @@
     <button class="suggest__close" type="button" data-suggest-close>Close</button>
     <h2 id="suggest-title">Suggest a Destination</h2>
     <form id="suggest-form">
-      <div class="suggest__hp" aria-hidden="true"><label>Leave this empty <input type="text" name="company_site" tabindex="-1" autocomplete="off"></label></div>
+      <div class="suggest__hp" aria-hidden="true"><label>Leave this empty <input type="text" name="dt_blank" tabindex="-1" autocomplete="off"></label></div>
       <label>Name<input type="text" name="name" autocomplete="name" maxlength="160" required></label>
       <label>Email<input type="email" name="email" autocomplete="email" maxlength="160" required></label>
       <label>Destination<input type="text" name="destination" maxlength="200" required></label>
@@ -247,7 +247,7 @@
       <label>Note <span>(optional)</span><textarea name="note" rows="3" maxlength="2000"></textarea></label>
       <p class="suggest__small">We use this only to reply about your idea.</p>
       <button class="button button--black" type="submit">Send my idea</button>
-      <p class="suggest__fail" role="alert" hidden>That didn't go through. Please try again, or <a href="mailto:go@dream-travel.net">email us your idea</a>.</p>
+      <p class="suggest__fail" role="alert" hidden><span>That didn't go through. Please try again,</span> or <a href="mailto:go@dream-travel.net">email us your idea</a>.</p>
     </form>
     <p class="suggest__thanks" role="status" tabindex="-1" hidden>Thank you! We have your idea, and a real person from Dream Travel will be in touch.</p>
   </dialog>
@@ -272,27 +272,37 @@
     });
     dialog.querySelector('[data-suggest-close]').addEventListener('click', function () { dialog.close(); });
 
-    function done() { form.hidden = true; thanks.hidden = false; thanks.focus(); }
+    function say(text) { fail.querySelector('span').textContent = text; fail.hidden = false; fail.scrollIntoView({ block: 'nearest' }); }
+    function done() {
+      form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); // tells the visit log a form was sent, only now that it was
+      form.hidden = true; thanks.hidden = false; thanks.focus();
+    }
 
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
+    window.addEventListener('submit', function (e) {
+      if (e.target !== form || !e.isTrusted) return;
+      e.preventDefault(); e.stopImmediatePropagation(); // the visit log hears about it in done(), not on a failed try
       if (send.disabled) return;
       var f = new FormData(form);
-      if (f.get('company_site')) { done(); return; } // bots: pretend, send nothing
-      f.delete('company_site');
+      var trapped = f.get('dt_blank');
+      f.delete('dt_blank');
       var answers = Object.fromEntries(f);
+      fail.querySelector('a').href = 'mailto:go@dream-travel.net?subject=' + encodeURIComponent('Pickleball destination idea') + '&body=' + encodeURIComponent(Object.keys(answers).map(function (k) { return k + ': ' + answers[k]; }).join('\n'));
+      if (trapped) { // a bot, or a phone's autofill: never say thank you for something we didn't send
+        form.elements.dt_blank.value = '';
+        say('Not sent yet. Please tap Send my idea once more,');
+        return;
+      }
       fail.hidden = true;
       send.disabled = true; send.textContent = 'Sending…';
-      fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      var stop = window.AbortController ? new AbortController() : null, late = false;
+      var timer = setTimeout(function () { late = true; if (stop) stop.abort(); }, 60000);
+      fetch(ENDPOINT, { signal: stop ? stop.signal : undefined, method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ form: 'pickleball-destination', submitted_at: new Date().toISOString(), test: q.get('test') === '1', answers: answers }) })
         .then(function (r) { if (!r.ok) throw new Error('status ' + r.status); return r.json(); })
         .then(function (j) { if (!j || j.ok !== true) throw new Error('not ok'); done(); })
-        .catch(function () {
-          fail.querySelector('a').href = 'mailto:go@dream-travel.net?subject=' + encodeURIComponent('Pickleball destination idea') + '&body=' + encodeURIComponent(Object.keys(answers).map(function (k) { return k + ': ' + answers[k]; }).join('\n'));
-          fail.hidden = false;
-        })
-        .then(function () { send.disabled = false; send.textContent = 'Send my idea'; });
-    });
+        .catch(function () { say(late ? "We didn't hear back, so we can't tell if it arrived. Please send it again," : "That didn't go through. Please try again,"); })
+        .then(function () { clearTimeout(timer); send.disabled = false; send.textContent = 'Send my idea'; });
+    }, true);
   })();
   </script>
 <script src="/newsletter-popup.js" defer></script>
