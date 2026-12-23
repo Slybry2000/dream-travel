@@ -1,7 +1,7 @@
 /* Dream Travel newsletter popup.
-   People we are already in touch with (they arrived through one of our emails, which carries their private
-   visitor code, remembered by journey-path.js for 90 days) never see the newsletter ask. They get
-   "Thanks for visiting, book your call with Rene" instead, with the same timing and a small tab afterwards.
+   Everyone who has not signed up in this browser gets the newsletter ask and the "Get trip updates" tab,
+   including people who arrived through one of our emails or texts. The "book your call with Rene" popup follows
+   if they dismiss it and keep browsing. Only people who already signed up get the call popup and tab instead.
    Test the call version with ?call=1 on any page.
    Self-contained: injects its own styles, no other files needed.
    Add to any page with:  <script src="/newsletter-popup.js" defer></script>
@@ -25,6 +25,7 @@
   var forced = /[?&]newsletter=1\b/.test(location.search) || forcedCall;
 
   // Someone we have been in contact with: their visitor code is in the link they came from, or remembered from an earlier visit.
+  // This only changes the wording of the call popup. It must not hide the newsletter ask: most of them never signed up.
   var known = forcedCall || (function () {
     try {
       var fresh = qs.get("dt_t") || qs.get("t");
@@ -42,10 +43,10 @@
   function writeKey(k, o) { try { localStorage.setItem(k, JSON.stringify(o)); } catch (e) {} }
   function hasJoined() { return !!readKey(SEEN_KEY).joined; }
 
-  // Who gets the call popup as their main popup: people we know, and people who already signed up for the newsletter.
+  // Who gets the call popup as their main popup: only people who already signed up for the newsletter (or ?call=1).
   // Everyone else gets the newsletter ask first, and the call popup only if they dismiss it and keep browsing (see below).
   var joinedAtLoad = hasJoined();
-  var callMode = known || joinedAtLoad;
+  var callMode = forcedCall || joinedAtLoad;
   var COPY_VARIANT = known ? "known" : joinedAtLoad ? "joined" : "visitor";
 
   function recentlyHandled() { return Date.now() < (readKey(callMode ? CALL_KEY : SEEN_KEY).until || 0); }
@@ -142,7 +143,7 @@
     setTimeout(function () { if (p.parentNode) p.parentNode.removeChild(p); }, 320);
   }
 
-  // The popup for people we are already talking to: a thank-you and a way to book a call. Nothing is collected.
+  // The call popup: a thank-you and a way to book a call. Nothing is collected.
   function buildCall(variant) {
     variant = variant || COPY_VARIANT;
     ensureStyle();
@@ -370,7 +371,7 @@
       escTimer = null;
       if (callHandled()) return;
       if (isOpen) { scheduleEscalation(10000); return; }   // something is on screen: try again shortly
-      buildCall("visitor");
+      buildCall();
     }, ms);
   }
 
