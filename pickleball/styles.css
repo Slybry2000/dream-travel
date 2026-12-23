@@ -310,3 +310,8 @@ h2 { font-size: clamp(38px, 4vw, 62px); } h3 { font-size: clamp(28px, 2.5vw, 42p
 
 /* Sample-trip card: Rene's note that itineraries are samples and can be customized */
 .cat-band__note { max-width: 62ch; margin: 18px auto 0; padding: 0 var(--gutter); text-align: center; font-size: 1rem; line-height: 1.6; color: var(--text); }
+
+/* Brochure: two page previews plus view and download buttons */
+.brochure__pages { max-width: 860px; margin: 40px auto 0; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(12px, 2.4vw, 28px); }
+.brochure__pages a { display: block; border: 1px solid var(--line); box-shadow: 0 14px 34px rgba(0, 18, 11, .12); } .brochure__pages img { display: block; width: 100%; height: auto; }
+.brochure__buttons { margin-top: 32px; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
