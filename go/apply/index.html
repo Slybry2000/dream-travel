@@ -57,7 +57,7 @@ textarea{min-height:9rem;resize:vertical}
 <label for="n">About how many players would you tell?</label><input id="n" type="text" placeholder="for example, 30">
 <label>How would you share it?</label><div><label class="inline"><input type="checkbox" name="how" value="Email my players"> Email my players</label> <label class="inline"><input type="checkbox" name="how" value="My newsletter"> My newsletter</label> <label class="inline"><input type="checkbox" name="how" value="Social media"> Social media</label> <label class="inline"><input type="checkbox" name="how" value="In person"> In person</label> </div>
 <label for="more">Anything else we should know? <span class="hint">(optional)</span></label><textarea id="more" style="min-height:5rem"></textarea>
-<label class="inline" style="display:block;margin-top:1rem"><input type="checkbox" id="agree"> I understand this is only for my own players and contacts, I must say I am paid when I share, and bookings that come through another coach do not count for me.</label>
+<label class="inline" style="display:block;margin-top:1rem"><input type="checkbox" id="agree"> I understand this is only for my own players and contacts, I must say I am paid when I share, and I will introduce other coaches or organizers to Rene instead of passing on my link.</label>
 <div class="row"><a class="btn primary" id="gmail" href="#" target="_blank" rel="noopener">Send in Gmail</a><a class="btn secondary" id="mailapp" href="#">Send from my email app</a><button type="button" class="secondary" id="copy">Copy it instead</button></div>
 <div class="err" id="err" role="alert"></div>
 <p id="done" hidden><strong>Almost done.</strong> Press send in your email, and we will be in touch.</p>
@@ -73,7 +73,7 @@ function how(){return Array.prototype.map.call(document.querySelectorAll("input[
 function body(){
   return "Referral program application\n\nName: "+val("name")+"\nEmail: "+val("email")+"\nPhone: "+val("phone")+"\nClub, studio or program: "+val("club")+"\nCity and state: "+val("city")+
   "\nAbout how many players I would tell: "+val("n")+"\nHow I would share: "+how()+"\nAnything else: "+val("more")+
-  "\n\nI understand this is only for my own players and contacts, that I must say I am paid when I share the link, and that bookings that come through another coach do not count for me.";
+  "\n\nI understand this is only for my own players and contacts, that I must say I am paid when I share the link, and that I will introduce other coaches or organizers to Rene instead of passing on my link.";
 }
 var SUBJECT="Referral program application";
 function refresh(){var b=body();

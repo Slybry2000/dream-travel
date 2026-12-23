@@ -122,9 +122,6 @@ def coach_page(c):
 
 def explainer():
     t = CFG["trip"]
-
-    def todo(x):
-        return f'<span class="todo">{esc(x)}</span>'
     return (head("How the Dream Travel referral program works") + '</head>\n<body>\n<main>\n'
         '<div class="eyebrow">Dream Travel &middot; coach referral program</div>\n'
         '<h1>How the referral program works</h1>\n'
@@ -133,11 +130,16 @@ def explainer():
         '<h2>2. Share it directly</h2>\n<p>Your kit has ready-to-send messages: an email you can open in your own Gmail or email app, a social post, and a note for your newsletter. Each one says you are paid, as the law asks.</p>\n'
         '<h2>3. Players use your link</h2>\n<p>They open your link, add their name and email in a short form, and then see the trip and book. That form is how we know they came from you. There is no code to type and no discount; the trip costs the same for everyone.</p>\n'
         '<h2>What you earn</h2>\n'
-        f'<p><strong>{esc(CFG["referral_amount"])}</strong> for each traveler who comes through your link and books. It is paid only if the trip actually goes. '
-        f'Exactly when it is paid, and the full terms, are in the program terms {todo("[PLACEHOLDER: terms pending attorney review]")}.</p>\n'
+        '<ul>'
+        f'<li><strong>{esc(CFG["referral_amount"])}</strong> you refer who books through your link and completes the trip.</li>'
+        '<li><strong>$500 per group</strong> when you introduce a new organizer who brings a group of 8&ndash;15 travelers. Larger groups are negotiable.</li>'
+        '<li><strong>$50 per traveler</strong> when you introduce a partner who refers travelers to us. Your partner earns $100 per traveler.</li>'
+        '<li><strong>From $100 per traveler</strong> when you organize your own group. The rate is agreed before the trip launches.</li></ul>\n'
+        '<p>You are paid after the trip is completed. Amounts are in US dollars and are a guide: each arrangement is confirmed in a written agreement for that trip.</p>\n'
         '<h2>The fine print, in plain words</h2>\n<ul>'
-        '<li><strong>Direct referrals only.</strong> It counts when you tell a player yourself and they book after using your link. If you pass the trip to another coach and that coach invites their players, those bookings do not count for you.</li>'
-        '<li><strong>Trips players can join on their own.</strong> It applies to trips where individuals sign up without a pro, like this one. If you want to bring a group of your own, that is a different arrangement; <a href="/pickleball/coach/">apply to be a pro</a>.</li>'
+        '<li><strong>Your link is for your own players.</strong> If you know another coach or organizer who would like to take part, introduce them to Rene instead of passing on your link. That is how we know the introduction came from you.</li>'
+        '<li><strong>Two levels, no more.</strong> You can earn for travelers you refer and for partners you introduce, but not for anyone those partners introduce. If you take on more than one role, we agree the total in advance; fees do not add up automatically.</li>'
+        '<li><strong>Trips players can join on their own.</strong> Your link is for trips where individuals sign up, like this one. If you want to bring a group of your own, write to Rene. If you want to coach on a trip, <a href="/pickleball/coach/">apply to be a pro</a>.</li>'
         '<li>Always say you are paid when you share. The messages in your kit already do.</li>'
         '<li>When the trip has run, we match the booking list to the people who filled in your form, by email. Your own booking does not count, and a booking that is cancelled and refunded does not count.</li>'
         '<li>If a player booked but skipped the form, tell us within 14 days of their booking. We check that they are on the traveler list and credit you if it holds up.</li>'

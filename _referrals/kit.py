@@ -68,7 +68,7 @@ function how(){return Array.prototype.map.call(document.querySelectorAll("input[
 function body(){
   return "Referral program application\n\nName: "+val("name")+"\nEmail: "+val("email")+"\nPhone: "+val("phone")+"\nClub, studio or program: "+val("club")+"\nCity and state: "+val("city")+
   "\nAbout how many players I would tell: "+val("n")+"\nHow I would share: "+how()+"\nAnything else: "+val("more")+
-  "\n\nI understand this is only for my own players and contacts, that I must say I am paid when I share the link, and that bookings that come through another coach do not count for me.";
+  "\n\nI understand this is only for my own players and contacts, that I must say I am paid when I share the link, and that I will introduce other coaches or organizers to Rene instead of passing on my link.";
 }
 var SUBJECT="Referral program application";
 function refresh(){var b=body();
@@ -102,7 +102,7 @@ def toolkit_page(c, CFG, head, esc):
         f'<div class="kv"><strong>Link</strong> <code>{esc(link)}</code> <button type="button" class="secondary" id="c-link">Copy link</button><span class="soft" id="d-link"></span></div>\n'
         '<p class="soft">Players open your link, fill in a short form with their name and email, and then see the trip. That form is how you get credit, so ask them to do it before they book.</p></div>\n'
         '<div class="rule"><strong>Two rules.</strong> Share it directly with your own players and contacts, one to one or to your own list. '
-        'If you pass it to another coach and they invite their players, those bookings do not count for you. '
+        'If another coach or organizer would like to take part, introduce them to Rene instead of passing on your link. '
         'And always say you are paid when you share it; the messages below already do.</div>\n'
         '<div class="card"><h2>Email a player</h2>\n<form id="f" autocomplete="off" novalidate>\n'
         '<label for="to">Their email address</label><input id="to" type="email" inputmode="email" placeholder="name@example.com">\n'
@@ -142,7 +142,7 @@ def apply_page(CFG, head, esc):
         '<label for="n">About how many players would you tell?</label><input id="n" type="text" placeholder="for example, 30">\n'
         '<label>How would you share it?</label><div>' + box("Email my players") + box("My newsletter") + box("Social media") + box("In person") + '</div>\n'
         '<label for="more">Anything else we should know? <span class="hint">(optional)</span></label><textarea id="more" style="min-height:5rem"></textarea>\n'
-        '<label class="inline" style="display:block;margin-top:1rem"><input type="checkbox" id="agree"> I understand this is only for my own players and contacts, I must say I am paid when I share, and bookings that come through another coach do not count for me.</label>\n'
+        '<label class="inline" style="display:block;margin-top:1rem"><input type="checkbox" id="agree"> I understand this is only for my own players and contacts, I must say I am paid when I share, and I will introduce other coaches or organizers to Rene instead of passing on my link.</label>\n'
         '<div class="row"><a class="btn primary" id="gmail" href="#" target="_blank" rel="noopener">Send in Gmail</a>'
         '<a class="btn secondary" id="mailapp" href="#">Send from my email app</a><button type="button" class="secondary" id="copy">Copy it instead</button></div>\n'
         '<div class="err" id="err" role="alert"></div>\n'
