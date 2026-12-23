@@ -71,9 +71,12 @@
     .coach-submit { margin-top: 28px; }
     .coach-submit .button { width: 100%; min-height: 58px; font-size: 13px; cursor: pointer; }
     .coach-submit .button[disabled] { opacity: .6; cursor: wait; }
-    .coach-fail { margin-top: 16px; padding: 16px 18px; border-left: 5px solid #a12a2a; background: #fbeeee; font-size: 15.5px; }
+    .coach-fail { scroll-margin: 130px 0 16px; margin-top: 16px; padding: 16px 18px; border-left: 5px solid #a12a2a; background: #fbeeee; font-size: 15.5px; }
     .coach-fail p { margin-bottom: 10px; }
     .coach-fail .button { width: auto; min-height: 46px; margin: 4px 10px 0 0; }
+    .coach-fail:focus { outline: none; }
+    .coach-missing { list-style: none; margin: 0; padding: 0; }
+    .coach-missing button { display: block; width: 100%; min-height: 44px; padding: 8px 0; border: 0; background: none; font: 600 16px/1.4 var(--body); text-align: left; text-decoration: underline; color: #a12a2a; cursor: pointer; }
 
     .coach-thanks { padding: 64px 0 0; text-align: center; }
     .coach-thanks h2 { font: 400 clamp(46px, 7vw, 72px)/1 var(--display); letter-spacing: 0; text-transform: none; margin-bottom: 18px; }
@@ -146,7 +149,8 @@
       <p class="coach-saved" id="coach-saved">Your answers are saved on this device as you type, so you can leave and come back.</p>
 
       <form class="coach-form" id="coach-form" novalidate autocomplete="on">
-        <div class="coach-hp" aria-hidden="true"><label>Leave this empty <input type="text" name="company_site" tabindex="-1" autocomplete="off"></label></div>
+        <noscript><p class="coach-fail">This form needs JavaScript. Please write to <a href="mailto:go@dream-travel.net">go@dream-travel.net</a> instead.</p></noscript>
+        <div class="coach-hp" aria-hidden="true"><label>Leave this empty <input type="text" name="dt_blank" tabindex="-1" autocomplete="off"></label></div>
 
         <fieldset class="coach-sec">
           <legend>Who you are</legend>
@@ -344,8 +348,8 @@
         </section>
 
         <div class="coach-submit">
-          <button type="submit" class="button button--black" id="coach-send">Send my application</button>
-          <div class="coach-fail" id="coach-fail" hidden role="alert"></div>
+          <button type="button" class="button button--black" id="coach-send">Send my application</button>
+          <div class="coach-fail" id="coach-fail" hidden role="alert" tabindex="-1"></div>
         </div>
       </form>
       <p class="coach-foot">Questions first? Write to <a href="mailto:go@dream-travel.net">go@dream-travel.net</a> or call <a href="tel:+15712068949">571 206 8949</a>.</p>
@@ -379,18 +383,18 @@
 
     // ---- which fields must be answered
     var required = [
-      { id: 'name', msg: 'Please add your name.' },
-      { id: 'email', msg: 'Please add a valid email address.', test: function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); } },
-      { id: 'city', msg: 'Please add your city and state.' },
-      { id: 'experience', msg: 'Please tell us a little about your coaching.' },
-      { group: 'teaches', msg: 'Please check at least one.' },
-      { id: 'strengths', msg: 'Please tell us in a few sentences.' },
-      { group: 'comfort', msg: 'Please choose one.' },
-      { id: 'ref_name', msg: 'Please add your reference\'s name.' },
-      { id: 'ref_email', msg: 'Please add your reference\'s email.', test: function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); } },
-      { id: 'ref_ok', check: true, msg: 'Please let your reference know, then check this box.' },
-      { group: 'players', msg: 'Please choose one.' },
-      { id: 'consent', check: true, msg: 'Please check this box to send your application.' }
+      { id: 'name', label: 'Your full name', msg: 'Please add your name.' },
+      { id: 'email', label: 'Your email', msg: 'Please add a valid email address.', test: function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); } },
+      { id: 'city', label: 'City and state', msg: 'Please add your city and state.' },
+      { id: 'experience', label: 'How long you have coached, and where', msg: 'Please tell us a little about your coaching.' },
+      { group: 'teaches', label: 'Who you teach best', msg: 'Please check at least one.' },
+      { id: 'strengths', label: 'What makes you good at it', msg: 'Please tell us in a few sentences.' },
+      { group: 'comfort', label: 'Leading a group for a week', msg: 'Please choose one.' },
+      { id: 'ref_name', label: 'Your reference\'s name', msg: 'Please add your reference\'s name.' },
+      { id: 'ref_email', label: 'Your reference\'s email', msg: 'Please add your reference\'s email.', test: function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); } },
+      { id: 'ref_ok', label: 'Checkbox: your reference knows', check: true, msg: 'Please let your reference know, then check this box.' },
+      { group: 'players', label: 'Players who might travel with you', msg: 'Please choose one.' },
+      { id: 'consent', label: 'Checkbox: you agree to how we use this', check: true, msg: 'Please check this box to send your application.' }
     ];
 
     function groupVals(name) {
@@ -432,7 +436,7 @@
     function collect() {
       var d = {};
       Array.prototype.forEach.call(form.elements, function (el) {
-        if (!el.name || el.name === 'company_site') return;
+        if (!el.name || el.name === 'dt_blank') return;
         if (el.type === 'radio' || (el.type === 'checkbox' && SINGLE.indexOf(el.name) > -1)) {
           if (el.checked) d[el.name] = el.value;
         } else if (el.type === 'checkbox') {
@@ -488,20 +492,55 @@
       Object.keys(a).forEach(function (k) { lines.push(k + ': ' + (Array.isArray(a[k]) ? a[k].join(', ') : a[k])); });
       return lines.join('\n');
     }
-    function fail(p, why) {
+    // Every message about sending appears right under the Send button, where the person is looking.
+    function say(html) {
       var box = $('coach-fail');
-      box.hidden = false;
+      box.className = 'coach-fail'; box.innerHTML = html; box.hidden = false;
+      box.focus({ preventScroll: true }); reveal();
+      return box;
+    }
+    function reveal() { // a long list starts at its heading; anything shorter keeps the Send button in view
+      var box = $('coach-fail');
+      box.scrollIntoView({ block: box.offsetHeight > window.innerHeight - 150 ? 'start' : 'nearest' });
+    }
+    function goTo(r) {
+      var t = r.group ? form.querySelector('[data-group="' + r.group + '"]') : $(r.id);
+      (r.group ? t.querySelector('input') : t).focus({ preventScroll: true });
+      t.scrollIntoView({ block: 'center' });
+    }
+    var listing = false, listed = ''; // the "still missing" list is on screen, and what it shows
+    function listMissing() {
+      var missing = required.filter(function (r) { return !isDone(r); });
+      var key = missing.map(function (r) { return r.label; }).join('|');
+      if (key === listed) return;
+      listed = key;
+      if (!missing.length) { $('coach-fail').innerHTML = '<p style="margin:0"><strong>That\'s everything.</strong> Tap Send my application.</p>'; return; }
+      $('coach-fail').innerHTML = '<p><strong>Not sent yet.</strong> ' + (missing.length === 1 ? 'One answer is' : missing.length + ' answers are') + ' still missing. Tap one to go to it:</p><ul class="coach-missing"></ul>';
+      missing.forEach(function (r) {
+        var li = document.createElement('li'), b = document.createElement('button');
+        b.type = 'button'; b.textContent = r.label;
+        b.addEventListener('click', function () { goTo(r); });
+        li.appendChild(b); $('coach-fail').querySelector('ul').appendChild(li);
+      });
+    }
+    function fail(p, why) {
+      listing = false;
+      var box = say('');
       box.innerHTML = '<p><strong>' + why + '</strong> Your answers are still saved on this device. You can try again, or send them to us by email.</p>';
       var again = document.createElement('button'); again.type = 'button'; again.className = 'button button--black'; again.textContent = 'Try again';
-      again.addEventListener('click', function () { box.hidden = true; form.requestSubmit ? form.requestSubmit() : send(); });
+      again.addEventListener('click', attempt);
+      var text = plainText(p);
+      if (text.length > 1800) text = text.slice(0, 1700) + '\n\n[The rest was too long for this email. Please add anything missing.]';
       var mail = document.createElement('a'); mail.className = 'button button--outline'; mail.style.color = 'var(--ink)';
       mail.textContent = 'Email it instead';
-      mail.href = 'mailto:go@dream-travel.net?subject=' + encodeURIComponent('Pickleball coach application') + '&body=' + encodeURIComponent(plainText(p).slice(0, 1800));
+      mail.href = 'mailto:go@dream-travel.net?subject=' + encodeURIComponent('Pickleball coach application') + '&body=' + encodeURIComponent(text);
       box.appendChild(again); box.appendChild(mail);
       $('coach-send').disabled = false; $('coach-send').textContent = 'Send my application';
+      reveal();
     }
     function done(p) {
       clearSaved();
+      form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); // tells the visit log a form was sent, only now that it was
       $('coach-wrap').hidden = true;
       $('coach-thanks').hidden = false;
       $('thanks-call').hidden = p.route !== 'call-with-rene';
@@ -513,35 +552,51 @@
     function send() {
       var p = payload();
       if (!ENDPOINT) { fail(p, 'This form isn\'t switched on yet.'); return; }
-      sending = true;
+      sending = true; listing = false; $('coach-fail').hidden = true;
       $('coach-send').disabled = true; $('coach-send').textContent = 'Sending…';
-      fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(p) })
+      var stop = window.AbortController ? new AbortController() : null, late = false;
+      var timer = setTimeout(function () { late = true; if (stop) stop.abort(); }, 60000);
+      fetch(ENDPOINT, { signal: stop ? stop.signal : undefined, method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(p) })
         .then(function (r) { if (!r.ok) throw new Error('status ' + r.status); return r.json(); })
-        .then(function (j) { if (!j || j.ok !== true) throw new Error('not ok'); sending = false; done(p); })
-        .catch(function () { sending = false; fail(p, 'That didn\'t go through.'); });
+        .then(function (j) { if (!j || j.ok !== true) throw new Error('not ok'); clearTimeout(timer); sending = false; done(p); })
+        .catch(function () { clearTimeout(timer); sending = false; fail(p, late ? 'We didn\'t hear back, so we can\'t tell if it arrived. Sending it again is fine.' : 'That didn\'t go through.'); });
     }
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
+    function attempt() {
       if (sending) return;
-      if (form.elements.company_site.value) { done(payload()); return; } // bots: pretend, send nothing
-      var first = null;
-      required.forEach(function (r) {
-        var ok = isDone(r); showErr(r, !ok);
-        if (!ok && !first) first = r;
-      });
-      if (first) {
-        var t = first.group ? form.querySelector('[data-group="' + first.group + '"]') : $(first.id);
-        t.scrollIntoView({ block: 'center', behavior: 'smooth' });
-        if (t.focus && !first.group) t.focus();
+      var trap = form.elements.dt_blank;
+      if (trap.value) { // a bot, or a phone's autofill: never say thank you for something we didn't send
+        trap.value = '';
+        say('<p style="margin:0"><strong>Not sent yet.</strong> Please tap Send my application once more.</p>');
         return;
       }
-      send();
+      required.forEach(function (r) { showErr(r, !isDone(r)); });
+      if (required.every(isDone)) { send(); return; }
+      listing = true; listed = null; say(''); listMissing();
+      reveal();
+    }
+    // Only the Send button sends. A phone keyboard's Go or Return key moves to the next box instead.
+    $('coach-send').addEventListener('click', attempt);
+    window.addEventListener('submit', function (e) {
+      if (e.target === form && e.isTrusted) { e.preventDefault(); e.stopImmediatePropagation(); }
+    }, true);
+    var boxes = Array.prototype.filter.call(form.elements, function (el) { return el.name !== 'dt_blank' && (el.tagName === 'TEXTAREA' || /^(text|email|tel|number)$/.test(el.type)); });
+    boxes.forEach(function (el) {
+      if (el.tagName === 'TEXTAREA') return;
+      el.setAttribute('enterkeyhint', 'next');
+      el.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' || e.isComposing) return;
+        e.preventDefault();
+        var next = boxes.slice(boxes.indexOf(el) + 1).filter(function (b) { return b.offsetParent; })[0];
+        if (next) next.focus(); else el.blur();
+      });
     });
     required.forEach(function (r) {
       var el = r.group ? null : $(r.id);
       if (el) el.addEventListener('blur', function () { if (isDone(r)) showErr(r, false); });
     });
-    form.addEventListener('change', function () { required.forEach(function (r) { if (isDone(r)) showErr(r, false); }); });
+    // On input, not only on change: an error line that vanishes as you tap the next question makes the tap miss.
+    ['input', 'change'].forEach(function (ev) { form.addEventListener(ev, function () { required.forEach(function (r) { if (isDone(r)) showErr(r, false); }); }); });
+    ['input', 'change'].forEach(function (ev) { form.addEventListener(ev, function () { if (listing) listMissing(); }); });
   })();
   </script>
 </body>
