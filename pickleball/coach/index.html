@@ -462,7 +462,7 @@
       return any;
     }
     var finished = false;
-    function clearSaved() { finished = true; clearTimeout(saveTimer); try { localStorage.removeItem(KEY); } catch (e) {} }
+    function clearSaved() { finished = true; clearTimeout(saveTimer); try { localStorage.removeItem(KEY); localStorage.removeItem(KEY + '-k'); } catch (e) {} }
 
     if (restore()) {
       $('coach-saved').innerHTML = 'Welcome back. We kept your answers on this device. <button type="button" id="coach-clear">Start over</button>';
@@ -473,6 +473,13 @@
     route(); progress();
 
     // ---- sending
+    // The personal code in the link we emailed (?k=...). It ties the application to that conversation when they apply from
+    // another email address. Remembered with their saved answers, so coming back later without the full link still works.
+    var CODE = /^[0-9a-f]{8}$/, code = new URLSearchParams(location.search).get('k') || '';
+    try {
+      if (CODE.test(code)) localStorage.setItem(KEY + '-k', code); else code = localStorage.getItem(KEY + '-k') || '';
+    } catch (e) {}
+    if (!CODE.test(code)) code = '';
     function payload() {
       var d = collect();
       var jp = (window.dtJourneyParams && window.dtJourneyParams()) || {};
@@ -482,7 +489,7 @@
         submitted_at: new Date().toISOString(),
         route: route(),
         answers: d,
-        source: { dt_src: jp.dt_src || q.get('utm_source') || 'direct', dt_path: jp.dt_path || '', utm_content: q.get('utm_content') || '', ref: q.get('r') || '' },
+        source: { dt_src: jp.dt_src || q.get('utm_source') || 'direct', dt_path: jp.dt_path || '', utm_content: q.get('utm_content') || '', ref: q.get('r') || '', k: code },
         consent: 'agreed',
         page: location.pathname
       };
